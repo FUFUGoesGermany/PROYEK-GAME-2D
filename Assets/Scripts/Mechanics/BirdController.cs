@@ -47,6 +47,10 @@ public class BirdController : MonoBehaviour
     private bool isInvincible;
     private bool isDead;
     public int CurrentHearts => currentHealth;
+    //tambahan untuk mausk meidapipepnya
+    private bool isPoseDiving;
+    public void Flap() => flapQueued = true; // tekannya w
+    public void SetPoseDive(bool on) => isPoseDiving = on;// ini controller untuk turunya s tahan atau lepas
 
     //  Properties untuk diakses sistem lain 
     public bool IsDead => isDead;
@@ -94,8 +98,8 @@ public class BirdController : MonoBehaviour
             vel.y += flapImpulse;
             flapQueued = false;  
         }
-
-        if (Input.GetKey(KeyCode.S))
+        // bagian ini ku tambah mediapipenya
+        if (Input.GetKey(KeyCode.S) || isPoseDiving)
         {
             vel.y = Mathf.MoveTowards(vel.y, -diveSpeed, diveAccel * Time.fixedDeltaTime);
         }
