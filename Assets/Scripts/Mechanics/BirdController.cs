@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.Rendering;
+
 public class BirdController : MonoBehaviour
 {
     [Header("Flight Model v0.6")]
@@ -22,11 +23,9 @@ public class BirdController : MonoBehaviour
     [Tooltip("Batas bawah layar (mati)")]
     [SerializeField] private float bottomBoundary = -4.5f;
 
-
     [Header("Invincibility")]
     [Tooltip("Durasi kebal setelah spawn (detik)")]
     [SerializeField] private float invincibilityDuration = 1.5f;
-
 
     [Header("Debug")]
     [Tooltip("Aktifkan restart dengan tombol Space (untuk testing)")]
@@ -35,8 +34,6 @@ public class BirdController : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject[] heartIcons;
-    
-
 
     // Simpan posisi spawn awal
     private Vector2 initialSpawnPosition;
@@ -47,12 +44,14 @@ public class BirdController : MonoBehaviour
     private bool isInvincible;
     private bool isDead;
     public int CurrentHearts => currentHealth;
-    //tambahan untuk mausk meidapipepnya
-    private bool isPoseDiving;
-    public void Flap() => flapQueued = true; // tekannya w
-    public void SetPoseDive(bool on) => isPoseDiving = on;// ini controller untuk turunya s tahan atau lepas
 
-    //  Properties untuk diakses sistem lain 
+    // Tambahan untuk MediaPipe
+    private bool isPoseDiving;
+    
+    public void Flap() => flapQueued = true; 
+    public void SetPoseDive(bool on) => isPoseDiving = on;
+
+    // Properties untuk diakses sistem lain 
     public bool IsDead => isDead;
     public bool IsInvincible => isInvincible;
     public float CurrentVelocityY => rb != null ? rb.linearVelocity.y : 0f;
@@ -73,12 +72,7 @@ public class BirdController : MonoBehaviour
         currentHealth = maxHealth;
         isDead = false;
 
-        // update UI health
-        if (healthText != null)
-        {
-            healthText.text = $"Hp: {currentHealth}";
-        }
-
+        UpdateHealthUI();
         StartInvincibility();
     }
 
@@ -86,7 +80,8 @@ public class BirdController : MonoBehaviour
     {
         if (isDead) return;
         if (rb.bodyType == RigidbodyType2D.Kinematic)
-        {
+        {   
+            flapQueued = false; 
             rb.linearVelocity = Vector2.zero;
             return;
         } 
@@ -98,7 +93,7 @@ public class BirdController : MonoBehaviour
             vel.y += flapImpulse;
             flapQueued = false;  
         }
-        // bagian ini ku tambah mediapipenya
+        
         if (Input.GetKey(KeyCode.S) || isPoseDiving)
         {
             vel.y = Mathf.MoveTowards(vel.y, -diveSpeed, diveAccel * Time.fixedDeltaTime);
@@ -143,40 +138,33 @@ public class BirdController : MonoBehaviour
         rb.linearVelocity = vel;
     }
 
-    
-    //  BOUNDARIES
+    // BOUNDARIES
     private void HandleBoundaries()
     {
         Vector2 pos = transform.position;
 
-        // Batas atas mentok
         if (pos.y > topBoundary)
         {
             pos.y = topBoundary;
             transform.position = pos;
 
-            // Hentikan velocity naik
             if (rb.linearVelocity.y > 0)
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             }
         }
 
-        // Batas bawah
         if (pos.y < bottomBoundary)
         {
             Die();
         }
     }
 
-    
-    //  INVINCIBILITY
-    
+    // INVINCIBILITY
     public void StartInvincibility()
     {
         isInvincible = true;
         invincibilityTimer = invincibilityDuration;
-        
     }
 
     private void UpdateInvincibility()
@@ -185,7 +173,6 @@ public class BirdController : MonoBehaviour
 
         invincibilityTimer -= Time.deltaTime;
 
-        // Efek blink selama invincible (visual feedback)
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null)
         {
@@ -199,15 +186,14 @@ public class BirdController : MonoBehaviour
         }
     }
 
-    
-    //  DEATH dan COLLISION
+    // DEATH dan COLLISION
     public void Die()
     {
         if (isDead) return;
 
         isDead = true;
+        flapQueued = false;
 
-        // Hentikan semua gerakan
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Kinematic;
 
@@ -232,10 +218,8 @@ public class BirdController : MonoBehaviour
         if (isInvincible || isDead) return;
 
         currentHealth--;
-        if (healthText != null)
-        {
-            healthText.text = $"Hp: {currentHealth}";
-        }
+        UpdateHealthUI();
+        
         Debug.Log($"[BirdController] Si Fufu kena damage: {currentHealth}/{maxHealth}");
 
         if (currentHealth <= 0)
@@ -244,7 +228,6 @@ public class BirdController : MonoBehaviour
         }
         else
         {
-            // jika masih ada nyawa, mulai invincible lagi
             StartInvincibility();
         }
     }
@@ -254,12 +237,13 @@ public class BirdController : MonoBehaviour
         rb.bodyType = isKinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
     }
 
-
     public void ResetBird(Vector2 spawnPosition)
     {
         currentHealth = maxHealth;
         isDead = false;
         isInvincible = false;
+        flapQueued = false;
+        isPoseDiving = false;
         rb.bodyType = RigidbodyType2D.Dynamic;
         rb.linearVelocity = Vector2.zero;
         transform.position = spawnPosition;
@@ -268,11 +252,28 @@ public class BirdController : MonoBehaviour
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.enabled = true;
     
+        UpdateHealthUI();
+        StartInvincibility();
+    }
+
+    // --- TAMBAHAN BARU: UPDATE UI HATI ---
+    private void UpdateHealthUI()
+    {
         if (healthText != null)
         {
             healthText.text = $"Hp: {currentHealth}";
         }
-
-        StartInvincibility();
+        
+        if (heartIcons != null && heartIcons.Length > 0)
+        {
+            for (int i = 0; i < heartIcons.Length; i++)
+            {
+                if (heartIcons[i] != null)
+                {
+                    // Aktifkan ikon hati jika indexnya lebih kecil dari jumlah nyawa saat ini
+                    heartIcons[i].SetActive(i < currentHealth);
+                }
+            }
+        }
     }
 }

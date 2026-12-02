@@ -1011,6 +1011,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2036010700931707107, guid: 13f9a3f0872dc5c48a4b5c13f4e356cc, type: 3}
   m_PrefabInstance: {fileID: 395910893}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &430462073
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 430462075}
+  - component: {fileID: 430462074}
+  m_Layer: 0
+  m_Name: TrackingMonitor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &430462074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 430462073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d33e0ef312b27714a9158577bc2787a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackingMonitor
+  gameManager: {fileID: 1087892796}
+  poseController: {fileID: 951857222}
+  simulateLostKey: 116
+--- !u!4 &430462075
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 430462073}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.15484, y: -1.62862, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &518122098
 GameObject:
   m_ObjectHideFlags: 0
@@ -1543,7 +1590,7 @@ Transform:
   m_GameObject: {fileID: 603408962}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.8318919, y: 0, z: 0}
+  m_LocalPosition: {x: 1.564, y: 0, z: 0}
   m_LocalScale: {x: 0.030531531, y: 0.051165216, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2167,6 +2214,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PoseGestureController
   poseRunner: {fileID: 0}
   bird: {fileID: 0}
+  cameraControlEnabled: 1
+  allowDebugToggleKey: 1
+  debugToggleKey: 283
+  trackingLostDelay: 0.5
   crossMaxDistance: 0.16
   crossMinWristRelShoulderY: -0.05
   crossMaxWristRelShoulderY: 0.25
@@ -2570,6 +2621,7 @@ MonoBehaviour:
   gameOverPanel: {fileID: 1240289428}
   pausePanel: {fileID: 597633572}
   pauseTitleText: {fileID: 842851437}
+  levelCompletePanel: {fileID: 0}
 --- !u!114 &1087892797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4978,6 +5030,7 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 2089501286}
+  - {fileID: 430462075}
   - {fileID: 1087892795}
   - {fileID: 1908870596}
   - {fileID: 1223897967}
