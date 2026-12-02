@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
 
     public enum GameState
     {
+        Calibration,
         Countdown,
         Playing,
         Dead,
@@ -55,13 +56,12 @@ public class GameManager : MonoBehaviour
             worldScroller = FindObjectOfType<WorldScroller>();
         }
 
-        CurrentState = GameState.Countdown;
+        CurrentState = GameState.Calibration;
     }
 
     private void Start()
     {
-        SetState(GameState.Countdown);
-        StartCoroutine(CountdownRoutine());
+        SetState(GameState.Calibration);
     }
 
     private void Update()
@@ -78,12 +78,26 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void FinishCalibration()
+    {
+        if (CurrentState != GameState.Calibration) return;
+        SetState(GameState.Countdown);
+        StartCoroutine(CountdownRoutine());
+    }
+
     private void SetState(GameState newState)
     {
         CurrentState = newState;
 
         switch (newState)
         {
+            case GameState.Calibration:
+                SetWorldActive(false);
+                SetCountdownText(string.Empty);
+                SetGameOverPanel(false);
+                SetPausePanel(false);
+                SetLevelCompletePanel(false);
+                break;
             case GameState.Countdown:
                 SetWorldActive(false);
                 SetCountdownText(string.Empty);
