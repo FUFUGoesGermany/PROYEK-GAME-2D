@@ -26,6 +26,7 @@ public class PoseGestureController : MonoBehaviour
     [Range(-0.15f, 0.35f)] [SerializeField] private float crossMinWristRelShoulderY = -0.05f;
     [Range(0.05f, 0.45f)]  [SerializeField] private float crossMaxWristRelShoulderY = 0.25f;
     [Range(0f, 0.3f)]      [SerializeField] private float crossConfirmDelay = 0.08f;
+    public event System.Action OnFlapDetected;
 
     [Header("2. Pose Mengepak (Naik / Flap) - Ayunan Atas ke Bawah")]
     [Range(0.008f, 0.15f)] [SerializeField] private float flapDownDeltaThreshold = 0.025f;
@@ -220,6 +221,7 @@ public class PoseGestureController : MonoBehaviour
             _lastFlapTime = Time.time;
             _reachedUpperZone = false;
             bird.Flap();
+            OnFlapDetected?.Invoke();
             if (showDebugLogs)
                 Debug.Log($"🦅 FLAP (ATAS->BAWAH)! downDelta={downwardDelta:F3} | dist={wristDistance:F2}");
         }
