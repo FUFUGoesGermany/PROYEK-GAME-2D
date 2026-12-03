@@ -15,6 +15,13 @@ public class CalibrationManager : MonoBehaviour
         if (skipButton != null) skipButton.onClick.AddListener(Finish);
     }
 
+    private void OnDisable()
+    {
+        if (startButton != null) startButton.onClick.RemoveAllListeners();
+        if (skipButton != null) skipButton.onClick.RemoveAllListeners();
+    }
+
+    // Panel hanya hidup saat state Calibration
     private void Update()
     {
         if (gameManager == null || calibrationPanel == null) return;
@@ -24,9 +31,9 @@ public class CalibrationManager : MonoBehaviour
             calibrationPanel.SetActive(show);
     }
 
-    // Blok J nanti: tombol MULAI hanya aktif setelah tes 3 kepak lolos.
+    // Blok J nanti: MULAI hanya aktif setelah tes 3 kepak lolos.
     private void Finish()
     {
-        gameManager.FinishCalibration();
+        if (gameManager != null) gameManager.FinishCalibration();
     }
 }

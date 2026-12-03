@@ -215,7 +215,7 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame(PauseReason reason)
     {
-        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused || CurrentState == GameState.LevelComplete || CurrentState == GameState.Countdown) return;
+        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused || CurrentState == GameState.LevelComplete || CurrentState == GameState.Countdown || CurrentState == GameState.Calibration) return;
 
         CurrentPauseReason = reason;
         Time.timeScale = 0f;
