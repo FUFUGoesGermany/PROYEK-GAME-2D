@@ -11,24 +11,34 @@ public class PoseGestureController : MonoBehaviour
     [SerializeField] private PoseLandmarkerRunner poseRunner;
     [SerializeField] private BirdController bird;
 
+    [Header("Developer Debug")]
+    [Tooltip("OFF = kamera diabaikan untuk debugging; keyboard W/S tetap jalan")]
+    [SerializeField] private bool cameraControlEnabled = true;
+    [SerializeField] private bool allowDebugToggleKey = true;
+    [SerializeField] private KeyCode debugToggleKey = KeyCode.F2;
+
+    [Header("Tracking")]
+    [Tooltip("Detik tanpa pose baru sebelum dianggap tracking lost")]
+    [Range(0.2f, 2f)] [SerializeField] private float trackingLostDelay = 0.5f;
+
     [Header("1. Pose Silang (Turun / Dive) - Lebih Presisi")]
-    [Tooltip("Jarak maks antar pergelangan tangan (makin kecil = makin ketat harus menyilang)")]
     [Range(0.05f, 0.35f)] [SerializeField] private float crossMaxDistance = 0.16f;
-    [Tooltip("Batas selisih Y tangan terhadap bahu (negatif = agak di atas bahu, positif = di bawah bahu)")]
     [Range(-0.15f, 0.35f)] [SerializeField] private float crossMinWristRelShoulderY = -0.05f;
     [Range(0.05f, 0.45f)]  [SerializeField] private float crossMaxWristRelShoulderY = 0.25f;
-    [Tooltip("Durasi pose silang harus bertahan (detik) sebelum Dive aktif (anti false-trigger)")]
     [Range(0f, 0.3f)]      [SerializeField] private float crossConfirmDelay = 0.08f;
 
     [Header("2. Pose Mengepak (Naik / Flap) - Ayunan Atas ke Bawah")]
-    [Tooltip("Kecepatan gerak turun per frame (Y membesar saat turun) untuk memicu Flap")]
     [Range(0.008f, 0.15f)] [SerializeField] private float flapDownDeltaThreshold = 0.025f;
-    [Tooltip("Batas posisi Y tangan (makin kecil = makin tinggi di layar) agar dianggap posisi atas/naik")]
     [Range(0.1f, 0.8f)]    [SerializeField] private float upperZoneMaxY = 0.55f;
     [SerializeField] private float flapCooldown = 0.22f;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
+
+    // ===== API untuk sistem lain (TrackingMonitor) =====
+    public bool CameraControlEnabled => cameraControlEnabled;
+    public bool IsTrackingActive { get; private set; }   // pose masih segar?
+    public bool HasEverTracked { get; private set; }     // kamera pernah mendeteksi?
 
     private const int LEFT_SHOULDER = 11;
     private const int RIGHT_SHOULDER = 12;
@@ -37,6 +47,7 @@ public class PoseGestureController : MonoBehaviour
 
     private readonly object _lock = new object();
     private bool _hasPose = false;
+    private DateTime _lastPoseTime = DateTime.MinValue;
     private float _lsX, _lsY, _rsX, _rsY;
     private float _lwX, _lwY, _rwX, _rwY;
 
@@ -72,7 +83,7 @@ public class PoseGestureController : MonoBehaviour
 
     private void Start()
     {
-        Debug.Log($"[INIT] Bird: {bird != null} | PoseRunner: {poseRunner != null}");
+        Debug.Log($"[INIT] Bird: {bird != null} | PoseRunner: {poseRunner != null} | Camera: {cameraControlEnabled}");
     }
 
     private void HandlePose(PoseLandmarkerResult result)
@@ -99,6 +110,7 @@ public class PoseGestureController : MonoBehaviour
                 _lwX = lwX; _lwY = lwY;
                 _rwX = rwX; _rwY = rwY;
                 _hasPose = true;
+                _lastPoseTime = DateTime.UtcNow;   // <-- stempel waktu pose baru
             }
         }
         catch (Exception ex)
@@ -110,29 +122,47 @@ public class PoseGestureController : MonoBehaviour
     private void Update()
     {
         _tick++;
-        if (bird == null) return;
 
-        bool hasPose;
+        // ===== TOGGLE DEVELOPER: matikan/nyalakan kamera saat runtime =====
+        if (allowDebugToggleKey && Input.GetKeyDown(debugToggleKey))
+        {
+            cameraControlEnabled = !cameraControlEnabled;
+            Debug.Log(cameraControlEnabled
+                ? "🎥 [DEV] Kamera ON - kontrol pose aktif"
+                : "⌨️ [DEV] Kamera OFF - mode keyboard (W/S) untuk debugging");
+        }
+
+        // ===== BACA SNAPSHOT + HITUNG TRACKING SEGAR (selalu jalan, walau pause) =====
+        bool poseFresh;
         float lsX, lsY, rsX, rsY, lwX, lwY, rwX, rwY;
 
         lock (_lock)
         {
-            hasPose = _hasPose;
+            double age = (DateTime.UtcNow - _lastPoseTime).TotalSeconds;
+            poseFresh = _hasPose && age < trackingLostDelay;
             lsX = _lsX; lsY = _lsY;
             rsX = _rsX; rsY = _rsY;
             lwX = _lwX; lwY = _lwY;
             rwX = _rwX; rwY = _rwY;
         }
 
-        if (!hasPose)
+        if (_hasPose) HasEverTracked = true;
+        IsTrackingActive = poseFresh;
+
+        // ===== JALUR AMAN: kamera dimatikan developer ATAU tracking lost =====
+        if (!cameraControlEnabled || !poseFresh)
         {
             _diveActive = false;
             _crossTimer = 0f;
-            bird.SetPoseDive(false);
+            if (bird != null) bird.SetPoseDive(false);
             _prevAvgWristY = -1f;
             _reachedUpperZone = false;
             return;
         }
+
+        // Jangan proses gesture saat game di-pause (timeScale 0)
+        if (Time.timeScale <= 0f) return;
+        if (bird == null) return;
 
         if (!_loggedFirstLandmark)
         {
@@ -145,7 +175,7 @@ public class PoseGestureController : MonoBehaviour
         float wristDistance = Vector2.Distance(new Vector2(lwX, lwY), new Vector2(rwX, rwY));
 
         // 1. CEK POSE MENYILANG (DIVE) DENGAN KONFIRMASI WAKTU
-        float wristRelShoulderY = avgWristY - avgShoulderY; // positif = tangan di bawah bahu
+        float wristRelShoulderY = avgWristY - avgShoulderY;
         bool rawCrossCandidate = (wristDistance <= crossMaxDistance) &&
                                  (wristRelShoulderY >= crossMinWristRelShoulderY) &&
                                  (wristRelShoulderY <= crossMaxWristRelShoulderY);
@@ -174,7 +204,6 @@ public class PoseGestureController : MonoBehaviour
         bird.SetPoseDive(_diveActive);
 
         // 2. CEK POSE MENGEPAK DARI ATAS KE BAWAH (FLAP)
-        // Tandai kalau tangan sempat naik ke area atas (di MediaPipe Y makin kecil = makin tinggi)
         if (avgWristY <= upperZoneMaxY || avgWristY < avgShoulderY)
         {
             _reachedUpperZone = true;
@@ -182,7 +211,6 @@ public class PoseGestureController : MonoBehaviour
 
         float downwardDelta = (_prevAvgWristY >= 0f) ? (avgWristY - _prevAvgWristY) : 0f;
 
-        // Terpicu saat mengayun turun (downwardDelta >= threshold), terutama setelah dari posisi atas
         bool swingingDown = (!_diveActive) &&
                             (downwardDelta >= flapDownDeltaThreshold) &&
                             (_reachedUpperZone || downwardDelta >= flapDownDeltaThreshold * 1.5f);
@@ -190,7 +218,7 @@ public class PoseGestureController : MonoBehaviour
         if (swingingDown && (Time.time - _lastFlapTime >= flapCooldown))
         {
             _lastFlapTime = Time.time;
-            _reachedUpperZone = false; // reset agar butuh naik lagi untuk ayunan kepak berikutnya
+            _reachedUpperZone = false;
             bird.Flap();
             if (showDebugLogs)
                 Debug.Log($"🦅 FLAP (ATAS->BAWAH)! downDelta={downwardDelta:F3} | dist={wristDistance:F2}");

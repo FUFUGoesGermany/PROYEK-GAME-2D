@@ -2,9 +2,6 @@ using UnityEngine;
 using System.Collections;
 using UnityEngine.SceneManagement;
 using TMPro;
-using UnityEngine.AI;
-using UnityEditor.Rendering;
-
 
 public class GameManager : MonoBehaviour
 {
@@ -22,14 +19,19 @@ public class GameManager : MonoBehaviour
     [Header("Pause UI")]
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private TextMeshProUGUI pauseTitleText;
-    private PauseReason pauseReason;
+    public PauseReason CurrentPauseReason { get; private set; }
+
+    [Header("Level Complete UI")]
+    [SerializeField] private GameObject levelCompletePanel; // Tambahkan referensi panel ini di Inspector nanti
 
     public enum GameState
     {
+        Calibration,
         Countdown,
         Playing,
         Dead,
-        Paused
+        Paused,
+        LevelComplete
     }
 
     public enum PauseReason
@@ -54,13 +56,12 @@ public class GameManager : MonoBehaviour
             worldScroller = FindObjectOfType<WorldScroller>();
         }
 
-        CurrentState = GameState.Countdown;
+        CurrentState = GameState.Calibration;
     }
 
     private void Start()
     {
-        SetState(GameState.Countdown);
-        StartCoroutine(CountdownRoutine());
+        SetState(GameState.Calibration);
     }
 
     private void Update()
@@ -73,8 +74,15 @@ public class GameManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (CurrentState == GameState.Paused) ResumeGame();
-            else PauseGame(PauseReason.Manual);
+            else if (CurrentState == GameState.Playing) PauseGame(PauseReason.Manual);
         }
+    }
+
+    public void FinishCalibration()
+    {
+        if (CurrentState != GameState.Calibration) return;
+        SetState(GameState.Countdown);
+        StartCoroutine(CountdownRoutine());
     }
 
     private void SetState(GameState newState)
@@ -83,30 +91,45 @@ public class GameManager : MonoBehaviour
 
         switch (newState)
         {
+            case GameState.Calibration:
+                SetWorldActive(false);
+                SetCountdownText(string.Empty);
+                SetGameOverPanel(false);
+                SetPausePanel(false);
+                SetLevelCompletePanel(false);
+                break;
             case GameState.Countdown:
                 SetWorldActive(false);
                 SetCountdownText(string.Empty);
                 SetGameOverPanel(false);
                 SetPausePanel(false);
+                SetLevelCompletePanel(false);
                 break;
             case GameState.Playing:
                 SetWorldActive(true);
                 SetCountdownText(string.Empty);
                 SetGameOverPanel(false);
                 SetPausePanel(false);
+                SetLevelCompletePanel(false);
                 break;
             case GameState.Dead:
                 SetWorldActive(false);
                 SetCountdownText("GAME OVER");
                 SetGameOverPanel(true);
                 SetPausePanel(false);
+                SetLevelCompletePanel(false);
                 break;
             case GameState.Paused:
                 SetWorldActive(false);
                 SetPausePanel(true);
                 break;
-
-                
+            case GameState.LevelComplete:
+                SetWorldActive(false); // Hentikan scroll dunia
+                SetCountdownText("LEVEL COMPLETE!");
+                SetGameOverPanel(false);
+                SetPausePanel(false);
+                SetLevelCompletePanel(true); // Tampilkan panel menang
+                break;
         }
     }
 
@@ -164,9 +187,17 @@ public class GameManager : MonoBehaviour
 
         if (isActive && pauseTitleText != null)
         {
-            pauseTitleText.text = (pauseReason == PauseReason.TrackingLost)
+            pauseTitleText.text = (CurrentPauseReason == PauseReason.TrackingLost)
             ? "Tracking Lost!"
             : "Paused";
+        }
+    }
+
+    private void SetLevelCompletePanel(bool isActive)
+    {
+        if (levelCompletePanel != null)
+        {
+            levelCompletePanel.SetActive(isActive);
         }
     }
 
@@ -184,9 +215,9 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame(PauseReason reason)
     {
-        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused) return;
+        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused || CurrentState == GameState.LevelComplete || CurrentState == GameState.Countdown) return;
 
-        pauseReason = reason;
+        CurrentPauseReason = reason;
         Time.timeScale = 0f;
         SetState(GameState.Paused);
     }
@@ -197,5 +228,11 @@ public class GameManager : MonoBehaviour
 
         Time.timeScale = 1f;
         SetState(GameState.Playing);
+    }
+
+    public void ReachFinish()
+    {
+        if (CurrentState != GameState.Playing ) return;
+        SetState(GameState.LevelComplete);
     }
 }
