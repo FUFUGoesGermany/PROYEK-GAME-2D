@@ -3735,6 +3735,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1516351841}
   m_CullTransparentMesh: 1
+--- !u!1 &1520267962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1520267964}
+  - component: {fileID: 1520267963}
+  m_Layer: 0
+  m_Name: GameFlowManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1520267963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520267962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6fe69b278f415648aecf7706a18f3eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameFlowManager
+--- !u!4 &1520267964
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520267962}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.16807, y: -4.25034, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1584144137
 GameObject:
   m_ObjectHideFlags: 0
@@ -4021,7 +4065,7 @@ MonoBehaviour:
   levelButtons:
   - {fileID: 381119356}
   - {fileID: 396216453}
-  gameFlowManager: {fileID: 0}
+  gameFlowManager: {fileID: 1520267963}
 --- !u!4 &1765770865
 Transform:
   m_ObjectHideFlags: 0
@@ -4597,6 +4641,7 @@ SceneRoots:
   - {fileID: 779423590}
   - {fileID: 1261325204}
   - {fileID: 1036651389}
+  - {fileID: 1520267964}
   - {fileID: 1186433728}
   - {fileID: 1765770865}
   - {fileID: 936989331}
