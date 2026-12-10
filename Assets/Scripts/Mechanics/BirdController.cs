@@ -14,6 +14,7 @@ public class BirdController : MonoBehaviour
     
     [Header("Health")]
     [SerializeField] private int maxHealth = 3;
+    [SerializeField] private WorldScroller worldScroller;
     public int currentHealth;
 
     [Header("Boundaries")]
@@ -35,6 +36,9 @@ public class BirdController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject[] heartIcons;
 
+    public event System.Action OnFlap;          
+    public bool IsDiving { get; private set; } 
+
     // Simpan posisi spawn awal
     private Vector2 initialSpawnPosition;
 
@@ -44,6 +48,7 @@ public class BirdController : MonoBehaviour
     private bool isInvincible;
     private bool isDead;
     public int CurrentHearts => currentHealth;
+    private Collider2D birdCollider;
 
     // Tambahan untuk MediaPipe
     private bool isPoseDiving;
@@ -58,7 +63,9 @@ public class BirdController : MonoBehaviour
 
     void Awake()
     {
+        birdCollider = GetComponent<Collider2D>();
         rb = GetComponent<Rigidbody2D>();
+            if (worldScroller == null) worldScroller = FindFirstObjectByType<WorldScroller>();  
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -91,16 +98,18 @@ public class BirdController : MonoBehaviour
         if (flapQueued)
         { 
             vel.y += flapImpulse;
-            flapQueued = false;  
+            flapQueued = false;
+            OnFlap?.Invoke();  
         }
         
-        if (Input.GetKey(KeyCode.S) || isPoseDiving)
+        IsDiving = Input.GetKey(KeyCode.S) || isPoseDiving;
+        if (IsDiving)
         {
             vel.y = Mathf.MoveTowards(vel.y, -diveSpeed, diveAccel * Time.fixedDeltaTime);
         }
         else
         {
-            vel.y = Mathf.MoveTowards(vel.y, 0f, hoverDamp  * Time.fixedDeltaTime);
+            vel.y = Mathf.MoveTowards(vel.y, 0f, hoverDamp * Time.fixedDeltaTime);
         }
 
         rb.linearVelocity = vel;
@@ -160,11 +169,18 @@ public class BirdController : MonoBehaviour
         }
     }
 
+    // === HIT RESPONSE: teleport bird ke posisi tengah aman setelah kena damage ===
+    private void RepositionAfterHit()
+    {
+        transform.position = initialSpawnPosition;   // pulang ke tengah layar
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+    }
     // INVINCIBILITY
     public void StartInvincibility()
     {
         isInvincible = true;
         invincibilityTimer = invincibilityDuration;
+            if (birdCollider != null) birdCollider.isTrigger = true;   // mode nembus: tidak ada dorongan fisika
     }
 
     private void UpdateInvincibility()
@@ -183,6 +199,7 @@ public class BirdController : MonoBehaviour
         {
             isInvincible = false;
             if (sr != null) sr.enabled = true;
+                if (birdCollider != null) birdCollider.isTrigger = false;  // padat lagi setelah i-frames habis
         }
     }
 
@@ -217,7 +234,10 @@ public class BirdController : MonoBehaviour
     {
         if (isInvincible || isDead) return;
 
+        
         currentHealth--;
+        RepositionAfterHit();
+            if (worldScroller != null) worldScroller.TriggerHitSlowMo();
         UpdateHealthUI();
         
         Debug.Log($"[BirdController] Si Fufu kena damage: {currentHealth}/{maxHealth}");
@@ -251,6 +271,7 @@ public class BirdController : MonoBehaviour
 
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.enabled = true;
+        if (birdCollider != null) birdCollider.isTrigger = false;
     
         UpdateHealthUI();
         StartInvincibility();

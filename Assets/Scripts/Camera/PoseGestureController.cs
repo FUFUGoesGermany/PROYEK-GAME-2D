@@ -5,13 +5,20 @@ using Mediapipe.Tasks.Vision.PoseLandmarker;
 using Mediapipe.Unity.Sample.PoseLandmarkDetection;
 using UnityEngine;
 
+[DefaultExecutionOrder(-50)]
 public class PoseGestureController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PoseLandmarkerRunner poseRunner;
     [SerializeField] private BirdController bird;
 
-    [Header("Developer Debug")]
+    [Header("🛠️ Developer Tools (Bypass Webcam)")]
+    [Tooltip("Centang ini untuk memulai game tanpa webcam (mode keyboard W/S). Mencegah auto-pause.")]
+    [SerializeField] private bool developerMode = false;
+    [Tooltip("Tombol untuk toggle Developer Mode saat runtime")]
+    [SerializeField] private KeyCode devModeToggleKey = KeyCode.F3;
+
+    [Header("Developer Debug (Manual Toggle)")]
     [Tooltip("OFF = kamera diabaikan untuk debugging; keyboard W/S tetap jalan")]
     [SerializeField] private bool cameraControlEnabled = true;
     [SerializeField] private bool allowDebugToggleKey = true;
@@ -26,6 +33,7 @@ public class PoseGestureController : MonoBehaviour
     [Range(-0.15f, 0.35f)] [SerializeField] private float crossMinWristRelShoulderY = -0.05f;
     [Range(0.05f, 0.45f)]  [SerializeField] private float crossMaxWristRelShoulderY = 0.25f;
     [Range(0f, 0.3f)]      [SerializeField] private float crossConfirmDelay = 0.08f;
+    public event System.Action OnFlapDetected;
 
     [Header("2. Pose Mengepak (Naik / Flap) - Ayunan Atas ke Bawah")]
     [Range(0.008f, 0.15f)] [SerializeField] private float flapDownDeltaThreshold = 0.025f;
@@ -35,10 +43,11 @@ public class PoseGestureController : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = true;
 
-    // ===== API untuk sistem lain (TrackingMonitor) =====
+    // ===== API untuk sistem lain (TrackingMonitor & Calibration) =====
     public bool CameraControlEnabled => cameraControlEnabled;
     public bool IsTrackingActive { get; private set; }   // pose masih segar?
     public bool HasEverTracked { get; private set; }     // kamera pernah mendeteksi?
+    public bool IsDevMode => developerMode;              // Status Dev Mode
 
     private const int LEFT_SHOULDER = 11;
     private const int RIGHT_SHOULDER = 12;
@@ -83,11 +92,25 @@ public class PoseGestureController : MonoBehaviour
 
     private void Start()
     {
-        Debug.Log($"[INIT] Bird: {bird != null} | PoseRunner: {poseRunner != null} | Camera: {cameraControlEnabled}");
+        // Terapkan Dev Mode sejak awal jika dicentang di Inspector
+        if (developerMode)
+        {
+            cameraControlEnabled = false;
+            SetMediaPipeActive(false);
+            Debug.Log("🛠️ [DEV MODE] Aktif sejak start! Webcam diabaikan. Gunakan W/S untuk terbang. Auto-pause dimatikan.");
+        }
+        else
+        {
+            SetMediaPipeActive(true);
+            Debug.Log($"[INIT] Bird: {bird != null} | PoseRunner: {poseRunner != null} | Camera: {cameraControlEnabled}");
+        }
     }
 
     private void HandlePose(PoseLandmarkerResult result)
     {
+        // Jika Dev Mode aktif, kita tidak perlu memproses pose sama sekali untuk menghemat resource
+        if (developerMode) return; 
+
         try
         {
             var lm = GetLandmarks(result);
@@ -110,7 +133,7 @@ public class PoseGestureController : MonoBehaviour
                 _lwX = lwX; _lwY = lwY;
                 _rwX = rwX; _rwY = rwY;
                 _hasPose = true;
-                _lastPoseTime = DateTime.UtcNow;   // <-- stempel waktu pose baru
+                _lastPoseTime = DateTime.UtcNow;
             }
         }
         catch (Exception ex)
@@ -123,8 +146,26 @@ public class PoseGestureController : MonoBehaviour
     {
         _tick++;
 
-        // ===== TOGGLE DEVELOPER: matikan/nyalakan kamera saat runtime =====
-        if (allowDebugToggleKey && Input.GetKeyDown(debugToggleKey))
+        // ===== 1. TOGGLE DEV MODE (F3) =====
+        if (Input.GetKeyDown(devModeToggleKey))
+        {
+            developerMode = !developerMode;
+            if (developerMode)
+            {
+                cameraControlEnabled = false;
+                SetMediaPipeActive(false);
+                Debug.Log("🛠️ [DEV MODE ON] Webcam bypassed. Use W/S to fly. Auto-pause disabled.");
+            }
+            else
+            {
+                cameraControlEnabled = true;
+                SetMediaPipeActive(true);
+                Debug.Log("🎥 [DEV MODE OFF] Webcam tracking restored.");
+            }
+        }
+
+        // ===== 2. TOGGLE CAMERA BIASA (F2) - hanya jalan kalau Dev Mode OFF =====
+        if (!developerMode && allowDebugToggleKey && Input.GetKeyDown(debugToggleKey))
         {
             cameraControlEnabled = !cameraControlEnabled;
             Debug.Log(cameraControlEnabled
@@ -132,7 +173,7 @@ public class PoseGestureController : MonoBehaviour
                 : "⌨️ [DEV] Kamera OFF - mode keyboard (W/S) untuk debugging");
         }
 
-        // ===== BACA SNAPSHOT + HITUNG TRACKING SEGAR (selalu jalan, walau pause) =====
+        // ===== BACA SNAPSHOT + HITUNG TRACKING SEGAR =====
         bool poseFresh;
         float lsX, lsY, rsX, rsY, lwX, lwY, rwX, rwY;
 
@@ -147,7 +188,9 @@ public class PoseGestureController : MonoBehaviour
         }
 
         if (_hasPose) HasEverTracked = true;
-        IsTrackingActive = poseFresh;
+        
+        // PENTING: Jika Dev Mode aktif, paksa tracking dianggap aktif (mencegah auto-pause & UI tracking lost)
+        IsTrackingActive = developerMode ? true : poseFresh;
 
         // ===== JALUR AMAN: kamera dimatikan developer ATAU tracking lost =====
         if (!cameraControlEnabled || !poseFresh)
@@ -220,6 +263,7 @@ public class PoseGestureController : MonoBehaviour
             _lastFlapTime = Time.time;
             _reachedUpperZone = false;
             bird.Flap();
+            OnFlapDetected?.Invoke();
             if (showDebugLogs)
                 Debug.Log($"🦅 FLAP (ATAS->BAWAH)! downDelta={downwardDelta:F3} | dist={wristDistance:F2}");
         }
@@ -283,5 +327,19 @@ public class PoseGestureController : MonoBehaviour
 
         var lmObj = GetMemberValue(pose, "landmarks", "landmark", "Landmark", "normalizedLandmarks");
         return lmObj as IList;
+    }
+
+        // ===== DEV MODE: matikan/nyalakan pipeline webcam sample MediaPipe =====
+    private void SetMediaPipeActive(bool active)
+    {
+        foreach (var mb in Resources.FindObjectsOfTypeAll<MonoBehaviour>())
+        {
+            if (mb == null || !mb.gameObject.scene.isLoaded) continue;
+            string tn = mb.GetType().Name;
+            if (tn == "WebcamSource" || tn == "PoseLandmarkerRunner")
+            {
+                if (mb.enabled != active) mb.enabled = active;
+            }
+        }
     }
 }

@@ -8,7 +8,8 @@ public class CollectibleManager : MonoBehaviour
     private int foodTotal;
 
     void Awake()
-    {
+    {   
+        ResetCollectibles();
         Instance = this;
         starCount = 0;
         foodTotal = PlayerPrefs.GetInt("food", 0);
@@ -29,5 +30,14 @@ public class CollectibleManager : MonoBehaviour
         PlayerPrefs.SetInt("food", foodTotal);
         PlayerPrefs.Save();
         Debug.Log($"[Collectible] Makanan: {foodTotal}");
+    }
+
+    public void ResetCollectibles()
+    {
+        starCount = 0;
+        foodTotal = 0;
+        PlayerPrefs.SetInt("food", foodTotal);
+        PlayerPrefs.Save();
+        Debug.Log("[Collectible] Reset semua koleksi.");
     }
 }

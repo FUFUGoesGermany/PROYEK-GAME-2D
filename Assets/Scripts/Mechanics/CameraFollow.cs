@@ -10,7 +10,6 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private Transform target;
     [SerializeField] private float smoothSpeed = 5;
 
-
     void Awake()
     {
         cam = GetComponent<Camera>();
@@ -19,16 +18,25 @@ public class CameraFollow : MonoBehaviour
     void LateUpdate()
     {
         if (target == null) return;
-        
+
         float ortho = cam.orthographicSize;
 
         float yMin = minY + ortho;
         float yMax = maxY - ortho;
 
-        float yTujuan = Mathf.Clamp(target.position.y, yMin, yMax);
+        float yTujuan;
+        if (yMin > yMax)
+        {
+            // Layar lebih tinggi dari area main:
+            // kunci kamera di tengah area (mencegah follow terbalik/terkunci aneh)
+            yTujuan = (minY + maxY) * 0.5f;
+        }
+        else
+        {
+            yTujuan = Mathf.Clamp(target.position.y, yMin, yMax);
+        }
 
-        Vector3 targetPosition = new Vector3(transform.position.x, yTujuan, transform.position
-.z);    
+        Vector3 targetPosition = new Vector3(transform.position.x, yTujuan, transform.position.z);
         float t = smoothSpeed * Time.deltaTime;
         transform.position = Vector3.Lerp(transform.position, targetPosition, t);
     }
