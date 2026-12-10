@@ -3637,6 +3637,7 @@ GameObject:
   - component: {fileID: 951857221}
   - component: {fileID: 951857220}
   - component: {fileID: 951857222}
+  - component: {fileID: 951857223}
   m_Layer: 0
   m_Name: Bird
   m_TagString: Player
@@ -3720,7 +3721,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: dcc00cd3a5566844cbc8e383f9ca20b4, type: 3}
+  m_Sprite: {fileID: -3812864457866964581, guid: c57b233154943d04fb2859be9c696830, type: 3}
   m_Color: {r: 1, g: 0.8771619, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -3739,8 +3740,8 @@ Transform:
   m_GameObject: {fileID: 951857216}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 0.7, z: 1}
+  m_LocalPosition: {x: 0.02, y: -0.04, z: 0}
+  m_LocalScale: {x: 0.7874, y: 0.55118, z: 0.7874}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -3805,17 +3806,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0.0033590794, y: -0.00000008940697}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 1.99, y: 1.59}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 2.0144687, y: 1.6334434}
   m_EdgeRadius: 0
 --- !u!114 &951857222
 MonoBehaviour:
@@ -3845,6 +3846,37 @@ MonoBehaviour:
   upperZoneMaxY: 0.55
   flapCooldown: 0.22
   showDebugLogs: 0
+--- !u!114 &951857223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951857216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c68d56952b90a345862427067994494, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FufuSpriteAnimator
+  sr: {fileID: 951857218}
+  bird: {fileID: 951857220}
+  idleFrames:
+  - {fileID: -3812864457866964581, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: 6051066766543738636, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  flapFrames:
+  - {fileID: 1408136213284892240, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: 6509467706572122410, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: -314335569239682392, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: -7231447943725479393, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: 2227711692750537370, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: -3812864457866964581, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: 6051066766543738636, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  diveFrame: {fileID: 4147877710240194268, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  idleFps: 4
+  flapFps: 14
+  idlePingPong: 1
+  diveRotation: -15
+  baseRotation: 0
 --- !u!1 &977225151
 GameObject:
   m_ObjectHideFlags: 0
@@ -8409,19 +8441,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8571076842583978917, guid: 140d1d2c406167c50819d89f86d9092e, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -1338.83
+      value: -1534.51
       objectReference: {fileID: 0}
     - target: {fileID: 8571076842583978917, guid: 140d1d2c406167c50819d89f86d9092e, type: 3}
       propertyPath: m_SizeDelta.y
-      value: -751.92
+      value: -862.2
       objectReference: {fileID: 0}
     - target: {fileID: 8571076842583978917, guid: 140d1d2c406167c50819d89f86d9092e, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -669.41
+      value: -767.25
       objectReference: {fileID: 0}
     - target: {fileID: 8571076842583978917, guid: 140d1d2c406167c50819d89f86d9092e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -375.96
+      value: -431.1
       objectReference: {fileID: 0}
     - target: {fileID: 8571076843237194833, guid: 140d1d2c406167c50819d89f86d9092e, type: 3}
       propertyPath: _baseRunner

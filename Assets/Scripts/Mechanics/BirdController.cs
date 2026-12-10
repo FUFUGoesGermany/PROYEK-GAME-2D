@@ -36,6 +36,9 @@ public class BirdController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject[] heartIcons;
 
+    public event System.Action OnFlap;          
+    public bool IsDiving { get; private set; } 
+
     // Simpan posisi spawn awal
     private Vector2 initialSpawnPosition;
 
@@ -95,16 +98,18 @@ public class BirdController : MonoBehaviour
         if (flapQueued)
         { 
             vel.y += flapImpulse;
-            flapQueued = false;  
+            flapQueued = false;
+            OnFlap?.Invoke();  
         }
         
-        if (Input.GetKey(KeyCode.S) || isPoseDiving)
+        IsDiving = Input.GetKey(KeyCode.S) || isPoseDiving;
+        if (IsDiving)
         {
             vel.y = Mathf.MoveTowards(vel.y, -diveSpeed, diveAccel * Time.fixedDeltaTime);
         }
         else
         {
-            vel.y = Mathf.MoveTowards(vel.y, 0f, hoverDamp  * Time.fixedDeltaTime);
+            vel.y = Mathf.MoveTowards(vel.y, 0f, hoverDamp * Time.fixedDeltaTime);
         }
 
         rb.linearVelocity = vel;
