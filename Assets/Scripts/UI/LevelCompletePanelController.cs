@@ -10,13 +10,16 @@ public class LevelCompletePanelController : MonoBehaviour
 
     [Header("Bintang (3 slot)")]
     [SerializeField] private Image[] starIcons;
-    [SerializeField] private Color starEarnedColor = new Color(1f, 0.85f, 0.1f, 1f);
-    [SerializeField] private Color starEmptyColor = new Color(0.35f, 0.35f, 0.35f, 0.6f);
     [SerializeField] private float starPopDelay = 0.35f;
+
+    [Header("Star Sprites (child slice dari sheet)")]
+    [SerializeField] private Sprite starFilledSprite;
+    [SerializeField] private Sprite starEmptySprite;
+    [SerializeField] private Sprite[] starFilledPopFrames;
 
     [Header("Text")]
     [SerializeField] private TextMeshProUGUI foodEarnedText;   // "+X"
-    [SerializeField] private TextMeshProUGUI foodTotalText;   // "Total: Y"
+    [SerializeField] private TextMeshProUGUI foodTotalText;    // "Total: Y"
     [SerializeField] private TextMeshProUGUI photoboothText;  // notifikasi unlock
 
     [Header("Buttons")]
@@ -80,7 +83,6 @@ public class LevelCompletePanelController : MonoBehaviour
             if (unlock) photoboothText.text = "3 bintang dalam 1 sesi! Photobooth terbuka!";
         }
 
-        // Tombol Next hanya muncul kalau masih ada level setelah ini
         if (nextButton != null && GameFlowManager.Instance != null)
             nextButton.gameObject.SetActive(GameFlowManager.Instance.SelectedLevelIndex + 1 < totalLevels);
 
@@ -90,27 +92,40 @@ public class LevelCompletePanelController : MonoBehaviour
 
     private IEnumerator StarRoutine(int stars)
     {
-        // reset semua slot: redup & ukuran normal
+        // reset semua slot ke bintang kosong
         for (int i = 0; i < starIcons.Length; i++)
         {
             if (starIcons[i] == null) continue;
-            starIcons[i].color = starEmptyColor;
+            starIcons[i].sprite = starEmptySprite;
+            starIcons[i].color = Color.white;
             starIcons[i].rectTransform.localScale = Vector3.one;
         }
 
-        // nyalakan satu per satu dengan animasi pop
+        // nyalakan satu per satu: sparkle dulu, lalu settle
         for (int i = 0; i < stars && i < starIcons.Length; i++)
         {
             yield return new WaitForSecondsRealtime(starPopDelay);
-            starIcons[i].color = starEarnedColor;
 
             var rt = starIcons[i].rectTransform;
+
+            if (starFilledPopFrames != null && starFilledPopFrames.Length > 0)
+            {
+                foreach (var f in starFilledPopFrames)
+                {
+                    if (f == null) continue;
+                    starIcons[i].sprite = f;
+                    rt.localScale = Vector3.one * 1.15f;
+                    yield return new WaitForSecondsRealtime(0.07f);
+                }
+            }
+
+            starIcons[i].sprite = starFilledSprite;
             float t = 0f;
             while (t < 0.25f)
             {
                 t += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(t / 0.25f);
-                rt.localScale = Vector3.one * Mathf.Lerp(0.4f, 1.2f, k);
+                rt.localScale = Vector3.one * Mathf.Lerp(1.2f, 1f, k);
                 yield return null;
             }
             rt.localScale = Vector3.one;
