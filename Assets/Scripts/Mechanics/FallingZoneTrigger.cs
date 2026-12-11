@@ -10,6 +10,10 @@ public class FallingZoneTrigger : MonoBehaviour
     [SerializeField] private float aheadMin = 6f;
     [SerializeField] private float aheadMax = 14f;
 
+    [Header("Parent Spawn")]
+    [Tooltip("Kosongkan = auto-cari WorldScroller. Isi manual (drag objek World) kalau auto-gagal.")]
+    [SerializeField] private Transform spawnParent;
+
     [Header("Aturan Spawn")]
     [SerializeField] private float interval = 1.1f;
     [SerializeField] private float intervalRandom = 0.4f;
@@ -74,8 +78,21 @@ public class FallingZoneTrigger : MonoBehaviour
         float baseX = bird != null ? bird.transform.position.x : 0f;
         Vector3 pos = new Vector3(baseX + Random.Range(aheadMin, aheadMax), spawnY, 0f);
 
-        Transform parent = _world != null ? _world.transform : null;
-        Instantiate(prefab, pos, Quaternion.identity, parent);
+        Transform parent = spawnParent;
+        if (parent == null && _world != null) parent = _world.transform;
+        if (parent == null)
+        {
+            var ws = FindFirstObjectByType<WorldScroller>();
+            if (ws != null)
+            {
+                _world = ws;
+                parent = ws.transform;
+            }
+        }
+
+        var go = Instantiate(prefab, pos, Quaternion.identity);
+        if (parent != null) go.transform.SetParent(parent, true);
+        else Debug.LogWarning("[FallingSpawn] PARENT TIDAK KETEMU - spawn jatuh ke scene root!");
     }
 
     private void OnDrawGizmos()

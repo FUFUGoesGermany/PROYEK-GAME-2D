@@ -7,6 +7,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float speed = 2f;
     [Tooltip("Jarak lewat tepi kiri layar sebelum musuh dihancurkan")]
     [SerializeField] private float destroyMargin = 15f;
+    public void SetSpeed(float s) => speed = s;
 
     private Camera _cam;
     private GameManager _gameManager;

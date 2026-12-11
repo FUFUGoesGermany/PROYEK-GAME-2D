@@ -524,7 +524,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &178174052
 Transform:
   m_ObjectHideFlags: 0
@@ -535,7 +535,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -940.89, y: -999.9688, z: 0}
-  m_LocalScale: {x: 0.1, y: 0.1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 253510084}
@@ -574,7 +574,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: 0, y: 0.09146249}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -584,7 +584,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1, y: 7.55914}
   m_EdgeRadius: 0
 --- !u!114 &178174055
 MonoBehaviour:
@@ -600,7 +600,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawnTrigger
   enemyPrefab: {fileID: 2850780216875227957, guid: 626199043911e0e4da61ecbde7f643f9, type: 3}
   spawnPoint: {fileID: 968630036}
-  spawnAheadDistance: 20
+  spawnAheadDistance: 14
+  speedMin: 3
+  speedMax: 5
+  spawnParent: {fileID: 1223897967}
   delay: 0.3
   count: 1
   interval: 1.2
@@ -917,7 +920,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &253510084
 Transform:
   m_ObjectHideFlags: 0
@@ -5878,7 +5881,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &968630036
 Transform:
   m_ObjectHideFlags: 0
@@ -7101,7 +7104,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1163614572
 Transform:
   m_ObjectHideFlags: 0
@@ -11719,6 +11722,7 @@ MonoBehaviour:
   spawnY: 6
   aheadMin: 6
   aheadMax: 10
+  spawnParent: {fileID: 1223897967}
   interval: 0.2
   intervalRandom: 0
   stopOnExit: 1
