@@ -4308,8 +4308,8 @@ MonoBehaviour:
   shieldStartClip: {fileID: 8300000, guid: 5f5f19628981d9e4fbce8ed9b50753a4, type: 3}
   shieldEndClip: {fileID: 8300000, guid: 5f5f19628981d9e4fbce8ed9b50753a4, type: 3}
   hitWallClip: {fileID: 8300000, guid: 0792beeac1811ba48a52bedf109ecc77, type: 3}
-  kitchenCrashClip: {fileID: 8300000, guid: 05683054a4269c44896b4011c05dc17b, type: 3}
-  crashVolume: 1
+  kitchenCrashClip: {fileID: 0}
+  crashVolume: 0.429
   starPickupClip: {fileID: 0}
   foodPickupClip: {fileID: 0}
   starJingleDelay: 0.6
@@ -7450,7 +7450,7 @@ Transform:
   m_GameObject: {fileID: 1166114866}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.973, y: 0, z: 0}
+  m_LocalPosition: {x: 1.335, y: 0, z: 0}
   m_LocalScale: {x: 0.026852787, y: 0.04500032, z: 0.87948996}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7505,7 +7505,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -5609122153005011498, guid: 162b45076d61c68428be19dfe5e081ea, type: 3}
+  m_Sprite: {fileID: 7971758200509008302, guid: 3ae1fdd2d1174cc4389c28164d552154, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11240,7 +11240,7 @@ Transform:
   m_GameObject: {fileID: 1824244208}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.197, y: 0, z: 0}
+  m_LocalPosition: {x: 2.908, y: 0, z: 0}
   m_LocalScale: {x: 0.030531531, y: 0.051165212, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12385,7 +12385,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.28013206, y: -0.00028848648}
+  m_Offset: {x: -0.084895976, y: -0.00028848648}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -12395,7 +12395,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.27478132, y: 0.5235195}
+  m_Size: {x: 0.6652535, y: 0.5235195}
   m_EdgeRadius: 0
 --- !u!1001 &2019329195
 PrefabInstance:
@@ -13740,10 +13740,10 @@ SceneRoots:
   - {fileID: 430462075}
   - {fileID: 387157111}
   - {fileID: 1087892795}
-  - {fileID: 2115930313}
-  - {fileID: 769258039}
   - {fileID: 1216793595}
   - {fileID: 203210006}
+  - {fileID: 2115930313}
+  - {fileID: 769258039}
   - {fileID: 1908870596}
   - {fileID: 1767541446}
   - {fileID: 1223897967}
