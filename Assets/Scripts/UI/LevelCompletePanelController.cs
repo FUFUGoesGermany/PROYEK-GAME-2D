@@ -70,6 +70,8 @@ public class LevelCompletePanelController : MonoBehaviour
     {
         var cm = CollectibleManager.Instance;
         int stars = cm != null ? cm.StarCount : 0;
+        int levelIdx = GameFlowManager.Instance != null ? GameFlowManager.Instance.SelectedLevelIndex : 0;
+        SaveSystem.SubmitStars(levelIdx, stars);
         int foodTotal = cm != null ? cm.FoodTotal : 0;
         int foodEarned = Mathf.Max(0, foodTotal - _foodAtLevelStart);
 

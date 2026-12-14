@@ -15,44 +15,40 @@ public class SkinManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        DontDestroyOnLoad(gameObject); // Agar data skin terbawa sampai ke Gameplay
-
+        DontDestroyOnLoad(gameObject);
         LoadData();
     }
 
     private void LoadData()
     {
         _ownedSkins.Clear();
-        
-        // 1. Cek skin default
-        foreach (var skin in allSkins)
-        {
-            if (skin.isDefault) _ownedSkins.Add(skin.skinId);
-        }
+        var save = SaveSystem.Data;
 
-        // 2. Load skin yang pernah dibeli dari PlayerPrefs
+        // Migrasi satu kali dari kunci lama Owned_<id>
         foreach (var skin in allSkins)
         {
+            if (save.ownedSkins.Contains(skin.skinId)) continue;
             if (PlayerPrefs.GetInt($"Owned_{skin.skinId}", 0) == 1)
             {
-                _ownedSkins.Add(skin.skinId);
+                save.ownedSkins.Add(skin.skinId);
+                PlayerPrefs.DeleteKey($"Owned_{skin.skinId}");
             }
         }
 
-        // 3. Load skin yang sedang dipakai
-        _equippedSkinId = PlayerPrefs.GetString("EquippedSkin", "");
+        foreach (var skin in allSkins)
+            if (skin.isDefault) _ownedSkins.Add(skin.skinId);
+
+        foreach (var id in save.ownedSkins) _ownedSkins.Add(id);
+
+        _equippedSkinId = save.equippedSkin;
         if (string.IsNullOrEmpty(_equippedSkinId) || !_ownedSkins.Contains(_equippedSkinId))
         {
-            // Fallback ke default kalau data korup/belum ada
             foreach (var skin in allSkins)
-            {
                 if (skin.isDefault) { _equippedSkinId = skin.skinId; break; }
-            }
         }
     }
 
-    public int GetCurrentFood() => PlayerPrefs.GetInt("food", 0);
-
+    public int GetCurrentFood() => SaveSystem.Data.food;
     public bool IsOwned(string skinId) => _ownedSkins.Contains(skinId);
     public bool IsEquipped(string skinId) => _equippedSkinId == skinId;
 
@@ -61,13 +57,13 @@ public class SkinManager : MonoBehaviour
         SkinData skin = GetSkinData(skinId);
         if (skin == null || IsOwned(skinId)) return false;
 
-        int food = GetCurrentFood();
-        if (food < skin.price) return false;
+        var save = SaveSystem.Data;
+        if (save.food < skin.price) return false;
 
-        // Kurangi makanan & simpan
-        PlayerPrefs.SetInt("food", food - skin.price);
-        PlayerPrefs.SetInt($"Owned_{skin.skinId}", 1);
+        save.food -= skin.price;
+        save.ownedSkins.Add(skin.skinId);
         _ownedSkins.Add(skin.skinId);
+        SaveSystem.Save();
         return true;
     }
 
@@ -75,7 +71,8 @@ public class SkinManager : MonoBehaviour
     {
         if (!IsOwned(skinId)) return;
         _equippedSkinId = skinId;
-        PlayerPrefs.SetString("EquippedSkin", skinId);
+        SaveSystem.Data.equippedSkin = skinId;
+        SaveSystem.Save();
     }
 
     public SkinData GetSkinData(string skinId)

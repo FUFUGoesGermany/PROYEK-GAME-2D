@@ -107,19 +107,20 @@ public class AudioManager : MonoBehaviour
     public void SetVolumes(float master, float bgm, float sfx)
     {
         masterVolume = master; bgmVolume = bgm; sfxVolume = sfx;
-        PlayerPrefs.SetFloat("vol_master", masterVolume);
-        PlayerPrefs.SetFloat("vol_bgm", bgmVolume);
-        PlayerPrefs.SetFloat("vol_sfx", sfxVolume);
-        PlayerPrefs.Save();
-        if (_bgm != null && !IsFading()) _bgm.volume = bgmVolume * masterVolume;
+        SaveSystem.Data.volMaster = masterVolume;
+        SaveSystem.Data.volBgm = bgmVolume;
+        SaveSystem.Data.volSfx = sfxVolume;
+        SaveSystem.Save();
+        if (_bgm != null) _bgm.volume = bgmVolume * masterVolume;
     }
-
-    private bool IsFading() => _bgm != null && _bgm.isPlaying && false; // placeholder aman
 
     private void LoadVolumes()
     {
-        masterVolume = PlayerPrefs.GetFloat("vol_master", masterVolume);
-        bgmVolume = PlayerPrefs.GetFloat("vol_bgm", bgmVolume);
-        sfxVolume = PlayerPrefs.GetFloat("vol_sfx", sfxVolume);
+        masterVolume = SaveSystem.Data.volMaster;
+        bgmVolume = SaveSystem.Data.volBgm;
+        sfxVolume = SaveSystem.Data.volSfx;
     }
+
+    private void OnApplicationQuit() => SaveSystem.Save();
+    private void OnApplicationPause(bool pause) { if (pause) SaveSystem.Save(); }
 }
