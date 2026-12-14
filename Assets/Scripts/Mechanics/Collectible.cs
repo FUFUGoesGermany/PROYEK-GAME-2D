@@ -4,6 +4,9 @@ public enum CollectibleType { Star, Food, SkillBoost, SkillShield }
 
 public class Collectible : MonoBehaviour
 {
+    // Event statis: dipanggil tiap pickup, didengarkan GameplaySFXDirector
+    public static event System.Action<CollectibleType> OnPicked;
+
     [SerializeField] private CollectibleType type = CollectibleType.Star;
 
     [Header("Skill Settings")]
@@ -37,6 +40,7 @@ public class Collectible : MonoBehaviour
                 break;
         }
 
+        OnPicked?.Invoke(type);
         Destroy(gameObject);
     }
 }

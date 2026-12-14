@@ -4269,6 +4269,65 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &769258037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 769258039}
+  - component: {fileID: 769258038}
+  m_Layer: 0
+  m_Name: GameplaySFXDirector
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &769258038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 769258037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ffd9e3c75172334295c00bbb585d027, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameplaySFXDirector
+  winClip: {fileID: 8300000, guid: 999a3fe9b0ff28c4bbe71569f4421e37, type: 3}
+  loseClip: {fileID: 8300000, guid: 13825782395a8cd4fa919661af4fb496, type: 3}
+  starJingles:
+  - {fileID: 8300000, guid: eb24d38434da2ac488a6188b5bb47f06, type: 3}
+  - {fileID: 8300000, guid: b4c00b2a0c655d042884785cbd5c3029, type: 3}
+  - {fileID: 8300000, guid: f4d47acbc457bde46a5013541a5adb78, type: 3}
+  boostClip: {fileID: 8300000, guid: d7c564bafc8849b42ba814107d717a66, type: 3}
+  shieldStartClip: {fileID: 8300000, guid: 5f5f19628981d9e4fbce8ed9b50753a4, type: 3}
+  shieldEndClip: {fileID: 8300000, guid: 5f5f19628981d9e4fbce8ed9b50753a4, type: 3}
+  hitWallClip: {fileID: 8300000, guid: 0792beeac1811ba48a52bedf109ecc77, type: 3}
+  kitchenCrashClip: {fileID: 8300000, guid: 05683054a4269c44896b4011c05dc17b, type: 3}
+  crashVolume: 1
+  starPickupClip: {fileID: 0}
+  foodPickupClip: {fileID: 0}
+  starJingleDelay: 0.6
+--- !u!4 &769258039
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 769258037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.01288, y: -4.67146, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &822265676
 GameObject:
   m_ObjectHideFlags: 0
@@ -13111,6 +13170,54 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2095905740}
   m_CullTransparentMesh: 1
+--- !u!1 &2115930311
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2115930313}
+  - component: {fileID: 2115930312}
+  m_Layer: 0
+  m_Name: GameplayBGMController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2115930312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2115930311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2fb977cec1f9be4d909010cb0078cf1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameplayBGMController
+  levelBGMs:
+  - {fileID: 8300000, guid: f47a710919f2b2542adf335adcd62330, type: 3}
+  - {fileID: 0}
+  fade: 0.6
+--- !u!4 &2115930313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2115930311}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.81758, y: -0.88542, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2132959547
 GameObject:
   m_ObjectHideFlags: 0
@@ -13633,6 +13740,8 @@ SceneRoots:
   - {fileID: 430462075}
   - {fileID: 387157111}
   - {fileID: 1087892795}
+  - {fileID: 2115930313}
+  - {fileID: 769258039}
   - {fileID: 1216793595}
   - {fileID: 203210006}
   - {fileID: 1908870596}

@@ -47,7 +47,10 @@ public class BirdController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject[] heartIcons;
 
-    public event System.Action OnFlap;          
+    public event System.Action OnFlap;
+    public event System.Action OnDamaged;
+    public event System.Action OnDied;
+    public event System.Action OnShieldEnded;          
     public bool IsDiving { get; private set; } 
 
     // Simpan posisi spawn awal
@@ -219,6 +222,7 @@ public class BirdController : MonoBehaviour
         }
 
         isShielded = false;
+        OnShieldEnded?.Invoke();
         if (_sr != null) _sr.color = Color.white;
         if (birdCollider != null && !isInvincible) birdCollider.isTrigger = false;
         _shieldRoutine = null;
@@ -275,6 +279,7 @@ public class BirdController : MonoBehaviour
 
         isDead = true;
         flapQueued = false;
+        OnDied?.Invoke();
 
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -296,12 +301,13 @@ public class BirdController : MonoBehaviour
     }
 
     public void TakeDamage()
-    {
+    {   
         if (isShielded) return;   // perisai aktif: damage diabaikan
         if (isInvincible || isDead) return;
 
         
         currentHealth--;
+        OnDamaged?.Invoke();
         RepositionAfterHit();
             if (worldScroller != null) worldScroller.TriggerHitSlowMo();
         UpdateHealthUI();
