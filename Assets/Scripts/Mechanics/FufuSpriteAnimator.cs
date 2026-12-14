@@ -20,6 +20,9 @@ public class FufuSpriteAnimator : MonoBehaviour
     [SerializeField] private float diveRotation = -15f;
     [SerializeField] private float baseRotation = 0f;
 
+    [Header("Skin System Integration")]
+    [SerializeField] private bool applySkinOnStart = true;
+
     private enum Pose { Idle, Flap, Dive }
     private Pose _pose = Pose.Idle;
     private float _timer;
@@ -51,6 +54,33 @@ public class FufuSpriteAnimator : MonoBehaviour
             _pose = Pose.Flap;
             _index = 0;
             _timer = 0f;
+        }
+    }
+
+    private void Start()
+    {
+        // Pastikan sr sudah ter-assign (kalau OnEnable belum sempat, fallback manual)
+        if (sr == null) sr = GetComponent<SpriteRenderer>();
+
+        if (applySkinOnStart && SkinManager.Instance != null)
+        {
+            SkinData skin = SkinManager.Instance.GetEquippedSkin();
+            if (skin != null)
+            {
+                // Timpa array frame kalau skin punya sprite khusus
+                if (skin.idleFrames != null && skin.idleFrames.Length > 0) idleFrames = skin.idleFrames;
+                if (skin.flapFrames != null && skin.flapFrames.Length > 0) flapFrames = skin.flapFrames;
+                if (skin.diveFrame != null) diveFrame = skin.diveFrame;
+                
+                // Terapkan Tint (warna fallback kalau sprite kosong)
+                if (sr != null) sr.color = skin.tintColor;
+
+                Debug.Log($"[FufuAnimator] Skin diterapkan: {skin.skinName} (tint={skin.tintColor})");
+            }
+            else
+            {
+                Debug.LogWarning("[FufuAnimator] SkinManager.Instance tidak punya skin equipped.");
+            }
         }
     }
 
