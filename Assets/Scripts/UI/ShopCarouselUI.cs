@@ -90,16 +90,16 @@ public class ShopCarouselUI : MonoBehaviour
 
         if (actionLabel != null && actionButton != null)
         {
-            if (equipped)      { actionLabel.text = "TERPAKAI"; actionButton.interactable = false; }
-            else if (owned)    { actionLabel.text = "PAKAI"; actionButton.interactable = true; }
-            else               { actionLabel.text = $"BELI - {skin.price}"; actionButton.interactable = canBuy; }
+            if (equipped)      { actionLabel.text = "EQUIPPED"; actionButton.interactable = false; }
+            else if (owned)    { actionLabel.text = "EQUIP"; actionButton.interactable = true; }
+            else               { actionLabel.text = $"BUY - {skin.price}"; actionButton.interactable = canBuy; }
         }
 
         if (statusText != null)
         {
-            if (equipped)   statusText.text = "Sedang dipakai";
-            else if (owned) statusText.text = "Dimiliki";
-            else            statusText.text = canBuy ? "Tersedia untuk dibeli" : $"Kurang {skin.price - food} makanan";
+            if (equipped)   statusText.text = "(Equipped)";
+            else if (owned) statusText.text = "(Owned)";
+            else            statusText.text = canBuy ? "(Available for purchase)" : $"(Insufficient food: {skin.price - food})";
         }
     }
 

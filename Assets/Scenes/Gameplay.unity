@@ -4206,8 +4206,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ffd9e3c75172334295c00bbb585d027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameplaySFXDirector
-  winClip: {fileID: 8300000, guid: 999a3fe9b0ff28c4bbe71569f4421e37, type: 3}
-  loseClip: {fileID: 8300000, guid: 13825782395a8cd4fa919661af4fb496, type: 3}
+  winClip: {fileID: 8300000, guid: 740e10928dd6bd843aec7bac2c0624da, type: 3}
+  loseClip: {fileID: 8300000, guid: d7ad5ff0a039a6a4d9307d876ab30eab, type: 3}
   starJingles:
   - {fileID: 8300000, guid: eb24d38434da2ac488a6188b5bb47f06, type: 3}
   - {fileID: 8300000, guid: b4c00b2a0c655d042884785cbd5c3029, type: 3}
