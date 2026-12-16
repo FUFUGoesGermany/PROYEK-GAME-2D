@@ -134,9 +134,9 @@ public class LevelCompletePanelController : MonoBehaviour
         }
     }
 
-    private void OnRetry() => gameManager.RetryGame();
-    private void OnMenu() => gameManager.GoToMenu();
-    private void OnNext()
+    public void OnRetry() => gameManager.RetryGame();
+    public void OnMenu() => gameManager.GoToMenu();
+    public void OnNext()
     {
         if (GameFlowManager.Instance != null)
             GameFlowManager.Instance.PlayLevel(GameFlowManager.Instance.SelectedLevelIndex + 1);

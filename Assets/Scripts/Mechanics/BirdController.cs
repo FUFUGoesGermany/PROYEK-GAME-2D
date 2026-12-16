@@ -69,6 +69,7 @@ public class BirdController : MonoBehaviour
     
     public void Flap() => flapQueued = true; 
     public void SetPoseDive(bool on) => isPoseDiving = on;
+    public void TriggerFlapVisual() => OnFlap?.Invoke();
 
     // Properties untuk diakses sistem lain 
     public bool IsDead => isDead;
@@ -327,6 +328,11 @@ public class BirdController : MonoBehaviour
     public void SetBirdKinematic(bool isKinematic)
     {
         rb.bodyType = isKinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
+    }
+
+    public void SetGhostForOutro(bool ghost)
+    {
+        if (birdCollider != null) birdCollider.isTrigger = ghost;
     }
 
     public void ResetBird(Vector2 spawnPosition)

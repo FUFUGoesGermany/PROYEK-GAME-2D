@@ -10,6 +10,9 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private Transform target;
     [SerializeField] private float smoothSpeed = 5;
 
+    private bool _frozen;
+    public void SetFrozen(bool frozen) => _frozen = frozen;
+
     void Awake()
     {
         cam = GetComponent<Camera>();
@@ -18,6 +21,7 @@ public class CameraFollow : MonoBehaviour
     void LateUpdate()
     {
         if (target == null) return;
+        if (_frozen) return;
 
         float ortho = cam.orthographicSize;
 
