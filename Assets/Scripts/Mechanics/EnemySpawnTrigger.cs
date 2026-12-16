@@ -9,6 +9,14 @@ public class EnemySpawnTrigger : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private float spawnAheadDistance = 14f;
 
+    [Header("Kecepatan Enemy (acak per spawn)")]
+    [SerializeField] private float speedMin = 4f;
+    [SerializeField] private float speedMax = 6f;
+
+    [Header("Parent Spawn")]
+    [Tooltip("Kosongkan = auto-cari WorldScroller. Isi manual (drag objek World) kalau auto-gagal.")]
+    [SerializeField] private Transform spawnParent;
+
     [Header("Aturan Spawn")]
     [SerializeField] private float delay = 0.3f;
     [SerializeField] private int count = 1;
@@ -55,11 +63,21 @@ public class EnemySpawnTrigger : MonoBehaviour
             return;
         }
 
-        Vector3 pos;
-        if (spawnPoint != null)
+        // Resolve parent: override manual -> cache -> cari ulang (lazy, anti-null)
+        Transform parent = spawnParent;
+        if (parent == null && _world != null) parent = _world.transform;
+        if (parent == null)
         {
-            pos = spawnPoint.position;
+            var ws = FindFirstObjectByType<WorldScroller>();
+            if (ws != null)
+            {
+                _world = ws;
+                parent = ws.transform;
+            }
         }
+
+        Vector3 pos;
+        if (spawnPoint != null) pos = spawnPoint.position;
         else
         {
             var bird = FindFirstObjectByType<BirdController>();
@@ -68,8 +86,20 @@ public class EnemySpawnTrigger : MonoBehaviour
             pos = new Vector3(x, y, 0f);
         }
 
-        Transform parent = _world != null ? _world.transform : null;
-        Instantiate(enemyPrefab, pos, Quaternion.identity, parent);
+        var go = Instantiate(enemyPrefab, pos, Quaternion.identity);
+        if (parent != null)
+        {
+            go.transform.SetParent(parent, true);   // true = posisi dunia tetap presisi
+        }
+        else
+        {
+            Debug.LogWarning("[EnemySpawn] PARENT TIDAK KETEMU - spawn jatuh ke scene root!");
+        }
+
+        Debug.Log($"[EnemySpawn] parent = {(go.transform.parent != null ? go.transform.parent.name : "SCENE ROOT!")}");
+
+        var ec = go.GetComponent<EnemyController>();
+        if (ec != null) ec.SetSpeed(Random.Range(speedMin, speedMax));
     }
 
     // Zona trigger terlihat merah transparan di Scene view biar gampang layout

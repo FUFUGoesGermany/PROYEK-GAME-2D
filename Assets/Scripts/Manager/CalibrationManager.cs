@@ -74,6 +74,12 @@ public class CalibrationManager : MonoBehaviour
 
         bool inCalibration = gameManager.CurrentState == GameManager.GameState.Calibration;
 
+        if (inCalibration && GameFlowManager.Instance != null && GameFlowManager.Instance.SessionCalibrated)
+        {
+            StartGame();
+            return;
+        }
+
         if (calibrationPanel.activeSelf != inCalibration)
         {
             calibrationPanel.SetActive(inCalibration);

@@ -9,9 +9,14 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI countdownText;
     [SerializeField] private BirdController bird;
     [SerializeField] private WorldScroller worldScroller;
+    [SerializeField] private CutsceneController cutsceneController;
 
     [Header("Countdown")]
     [SerializeField] private int countdownSeconds = 3;
+
+    [Header("Cutscene")]
+    [Tooltip("Matikan untuk skip cutscene intro/outro (fallback langsung countdown/levelcomplete)")]
+    [SerializeField] private bool enableCutscenes = true;
 
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
@@ -22,39 +27,31 @@ public class GameManager : MonoBehaviour
     public PauseReason CurrentPauseReason { get; private set; }
 
     [Header("Level Complete UI")]
-    [SerializeField] private GameObject levelCompletePanel; // Tambahkan referensi panel ini di Inspector nanti
+    [SerializeField] private GameObject levelCompletePanel;
 
     public enum GameState
     {
         Calibration,
+        CutsceneIntro,
         Countdown,
         Playing,
         Dead,
         Paused,
+        CutsceneOutro,
         LevelComplete
     }
 
-    public enum PauseReason
-    {
-        Manual,
-        TrackingLost
-    }
+    public enum PauseReason { Manual, TrackingLost }
 
     public GameState CurrentState { get; private set; }
 
     private void Awake()
     {
         Time.timeScale = 1f;
-        
-        if (bird == null)
-        {
-            bird = FindObjectOfType<BirdController>();
-        }
 
-        if (worldScroller == null)
-        {
-            worldScroller = FindObjectOfType<WorldScroller>();
-        }
+        if (bird == null) bird = FindFirstObjectByType<BirdController>();
+        if (worldScroller == null) worldScroller = FindFirstObjectByType<WorldScroller>();
+        if (cutsceneController == null) cutsceneController = FindFirstObjectByType<CutsceneController>();
 
         CurrentState = GameState.Calibration;
     }
@@ -78,11 +75,60 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // ===== DIPANGGIL DARI CALIBRATION (atau auto-skip jika session sudah calibrated) =====
     public void FinishCalibration()
     {
         if (CurrentState != GameState.Calibration) return;
+
+        if (GameFlowManager.Instance != null)
+            GameFlowManager.Instance.SessionCalibrated = true;
+
+        if (enableCutscenes && cutsceneController != null)
+        {
+            SetState(GameState.CutsceneIntro);
+            cutsceneController.PlayIntro(OnIntroDone);
+        }
+        else
+        {
+            SetState(GameState.Countdown);
+            StartCoroutine(CountdownRoutine());
+        }
+    }
+
+    // ===== DIPANGGIL DARI CUTSCENE INTRO SAAT SELESAI (atau di-skip) =====
+    public void OnIntroDone()
+    {
+        if (CurrentState != GameState.CutsceneIntro) return;
         SetState(GameState.Countdown);
         StartCoroutine(CountdownRoutine());
+    }
+
+    // ===== DIPANGGIL DARI FINISH LINE =====
+    public void ReachFinish()
+    {
+        if (CurrentState != GameState.Playing) return;
+
+        if (enableCutscenes && cutsceneController != null)
+        {
+            SetState(GameState.CutsceneOutro);
+            cutsceneController.PlayOutro(OnOutroDone);
+        }
+        else
+        {
+            ShowLevelComplete();
+        }
+    }
+
+    // ===== DIPANGGIL DARI CUTSCENE OUTRO SAAT SELESAI (atau di-skip) =====
+    public void OnOutroDone()
+    {
+        if (CurrentState != GameState.CutsceneOutro) return;
+        ShowLevelComplete();
+    }
+
+    private void ShowLevelComplete()
+    {
+        SetState(GameState.LevelComplete);
     }
 
     private void SetState(GameState newState)
@@ -98,6 +144,15 @@ public class GameManager : MonoBehaviour
                 SetPausePanel(false);
                 SetLevelCompletePanel(false);
                 break;
+
+            case GameState.CutsceneIntro:
+                SetWorldActive(false);  // CutsceneController mengatur Fufu & kamera manual
+                SetCountdownText(string.Empty);
+                SetGameOverPanel(false);
+                SetPausePanel(false);
+                SetLevelCompletePanel(false);
+                break;
+
             case GameState.Countdown:
                 SetWorldActive(false);
                 SetCountdownText(string.Empty);
@@ -105,6 +160,7 @@ public class GameManager : MonoBehaviour
                 SetPausePanel(false);
                 SetLevelCompletePanel(false);
                 break;
+
             case GameState.Playing:
                 SetWorldActive(true);
                 SetCountdownText(string.Empty);
@@ -112,6 +168,7 @@ public class GameManager : MonoBehaviour
                 SetPausePanel(false);
                 SetLevelCompletePanel(false);
                 break;
+
             case GameState.Dead:
                 SetWorldActive(false);
                 SetCountdownText("GAME OVER");
@@ -119,16 +176,28 @@ public class GameManager : MonoBehaviour
                 SetPausePanel(false);
                 SetLevelCompletePanel(false);
                 break;
+
             case GameState.Paused:
                 SetWorldActive(false);
                 SetPausePanel(true);
                 break;
+
+            case GameState.CutsceneOutro:
+                SetWorldActive(true);   // World tetap scroll agar Fufu bisa terbang keluar
+                SetCountdownText(string.Empty);
+                SetGameOverPanel(false);
+                SetPausePanel(false);
+                SetLevelCompletePanel(false);
+                if (bird != null) bird.SetGhostForOutro(true);  // tembus obstacle
+                break;
+
             case GameState.LevelComplete:
-                SetWorldActive(false); // Hentikan scroll dunia
+                SetWorldActive(false);
                 SetCountdownText("LEVEL COMPLETE!");
                 SetGameOverPanel(false);
                 SetPausePanel(false);
-                SetLevelCompletePanel(true); // Tampilkan panel menang
+                SetLevelCompletePanel(true);
+                if (bird != null) bird.SetGhostForOutro(false);
                 break;
         }
     }
@@ -151,54 +220,33 @@ public class GameManager : MonoBehaviour
 
     private void SetWorldActive(bool isActive)
     {
-        if (bird != null)
-        {
-            bird.SetBirdKinematic(!isActive);
-        }
-
-        if (worldScroller != null)
-        {
-            worldScroller.isScrolling = isActive;
-        }
+        if (bird != null) bird.SetBirdKinematic(!isActive);
+        if (worldScroller != null) worldScroller.isScrolling = isActive;
     }
 
     private void SetCountdownText(string text)
     {
-        if (countdownText != null)
-        {
-            countdownText.text = text;
-        }
+        if (countdownText != null) countdownText.text = text;
     }
 
     private void SetGameOverPanel(bool isActive)
     {
-        if (gameOverPanel != null)
-        {
-            gameOverPanel.SetActive(isActive);
-        }
+        if (gameOverPanel != null) gameOverPanel.SetActive(isActive);
     }
 
     private void SetPausePanel(bool isActive)
     {
-        if (pausePanel != null)
-        {
-            pausePanel.SetActive(isActive);
-        }
-
+        if (pausePanel != null) pausePanel.SetActive(isActive);
         if (isActive && pauseTitleText != null)
         {
             pauseTitleText.text = (CurrentPauseReason == PauseReason.TrackingLost)
-            ? "Tracking Lost!"
-            : "Paused";
+                ? "Tracking Lost!" : "Paused";
         }
     }
 
     private void SetLevelCompletePanel(bool isActive)
     {
-        if (levelCompletePanel != null)
-        {
-            levelCompletePanel.SetActive(isActive);
-        }
+        if (levelCompletePanel != null) levelCompletePanel.SetActive(isActive);
     }
 
     public void RetryGame()
@@ -210,12 +258,18 @@ public class GameManager : MonoBehaviour
     public void GoToMenu()
     {
         Time.timeScale = 1f;
+        if (GameFlowManager.Instance != null)
+            GameFlowManager.Instance.SessionCalibrated = false;  // pengunjung baru wajib kalibrasi
         SceneManager.LoadScene("MainMenu");
     }
 
     public void PauseGame(PauseReason reason)
     {
-        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused || CurrentState == GameState.LevelComplete || CurrentState == GameState.Countdown || CurrentState == GameState.Calibration) return;
+        if (CurrentState == GameState.Dead || CurrentState == GameState.Paused
+            || CurrentState == GameState.LevelComplete || CurrentState == GameState.Countdown
+            || CurrentState == GameState.Calibration
+            || CurrentState == GameState.CutsceneIntro || CurrentState == GameState.CutsceneOutro)
+            return;
 
         CurrentPauseReason = reason;
         Time.timeScale = 0f;
@@ -225,14 +279,7 @@ public class GameManager : MonoBehaviour
     public void ResumeGame()
     {
         if (CurrentState != GameState.Paused) return;
-
         Time.timeScale = 1f;
         SetState(GameState.Playing);
-    }
-
-    public void ReachFinish()
-    {
-        if (CurrentState != GameState.Playing ) return;
-        SetState(GameState.LevelComplete);
     }
 }

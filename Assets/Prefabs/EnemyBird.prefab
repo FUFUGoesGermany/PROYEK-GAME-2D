@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 92555210503265493}
   - component: {fileID: 8823754104169485788}
   - component: {fileID: -4236724626673979637}
+  - component: {fileID: -639028634286640217}
   m_Layer: 0
   m_Name: EnemyBird
   m_TagString: Enemy
@@ -30,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.03, y: 0.03, z: 1}
+  m_LocalScale: {x: 3.2160804, y: 3.2160804, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -84,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: dcc00cd3a5566844cbc8e383f9ca20b4, type: 3}
+  m_Sprite: {fileID: -3812864457866964581, guid: c57b233154943d04fb2859be9c696830, type: 3}
   m_Color: {r: 0.673388, g: 0, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
@@ -132,7 +133,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 0.4975, y: 0.3975}
     newSize: {x: 2.25, y: 1.88}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -179,5 +180,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb007a7d8be702b4bac62a5ade12e9c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AutoSpriteSize
-  targetWidth: 0.03
+  targetWidth: 1.6
   sr: {fileID: 3998700106187530214}
+--- !u!114 &-639028634286640217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2850780216875227957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98501d896d17af64bb3a97ed3c429176, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
+  speed: 2
+  destroyMargin: 15

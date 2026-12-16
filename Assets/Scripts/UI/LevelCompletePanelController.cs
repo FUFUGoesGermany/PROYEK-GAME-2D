@@ -70,6 +70,8 @@ public class LevelCompletePanelController : MonoBehaviour
     {
         var cm = CollectibleManager.Instance;
         int stars = cm != null ? cm.StarCount : 0;
+        int levelIdx = GameFlowManager.Instance != null ? GameFlowManager.Instance.SelectedLevelIndex : 0;
+        SaveSystem.SubmitStars(levelIdx, stars);
         int foodTotal = cm != null ? cm.FoodTotal : 0;
         int foodEarned = Mathf.Max(0, foodTotal - _foodAtLevelStart);
 
@@ -132,9 +134,9 @@ public class LevelCompletePanelController : MonoBehaviour
         }
     }
 
-    private void OnRetry() => gameManager.RetryGame();
-    private void OnMenu() => gameManager.GoToMenu();
-    private void OnNext()
+    public void OnRetry() => gameManager.RetryGame();
+    public void OnMenu() => gameManager.GoToMenu();
+    public void OnNext()
     {
         if (GameFlowManager.Instance != null)
             GameFlowManager.Instance.PlayLevel(GameFlowManager.Instance.SelectedLevelIndex + 1);

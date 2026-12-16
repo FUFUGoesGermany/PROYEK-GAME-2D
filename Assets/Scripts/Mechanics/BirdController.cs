@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.Rendering;
@@ -28,6 +29,16 @@ public class BirdController : MonoBehaviour
     [Tooltip("Durasi kebal setelah spawn (detik)")]
     [SerializeField] private float invincibilityDuration = 1.5f;
 
+    [Header("Skill: Shield & Boost Visual")]
+    [SerializeField] private Color shieldColor = new Color(0.4f, 0.8f, 1f, 1f);
+    [SerializeField] private float shieldBlinkFreq = 6f;
+    private bool isShielded;
+    private SpriteRenderer _sr;
+    private Coroutine _shieldRoutine;
+    private Coroutine _boostVisualRoutine;
+
+    public bool IsShielded => isShielded;
+
     [Header("Debug")]
     [Tooltip("Aktifkan restart dengan tombol Space (untuk testing)")]
     [SerializeField] private bool enableDebugRestart = true;
@@ -36,7 +47,10 @@ public class BirdController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI healthText;
     [SerializeField] private GameObject[] heartIcons;
 
-    public event System.Action OnFlap;          
+    public event System.Action OnFlap;
+    public event System.Action OnDamaged;
+    public event System.Action OnDied;
+    public event System.Action OnShieldEnded;          
     public bool IsDiving { get; private set; } 
 
     // Simpan posisi spawn awal
@@ -55,6 +69,7 @@ public class BirdController : MonoBehaviour
     
     public void Flap() => flapQueued = true; 
     public void SetPoseDive(bool on) => isPoseDiving = on;
+    public void TriggerFlapVisual() => OnFlap?.Invoke();
 
     // Properties untuk diakses sistem lain 
     public bool IsDead => isDead;
@@ -71,6 +86,7 @@ public class BirdController : MonoBehaviour
         rb.freezeRotation = true;
         
         rb.bodyType = RigidbodyType2D.Kinematic; // Mulai kinematic, nanti diubah saat game start
+        _sr = GetComponent<SpriteRenderer>();
     }
 
     void Start()
@@ -183,6 +199,60 @@ public class BirdController : MonoBehaviour
             if (birdCollider != null) birdCollider.isTrigger = true;   // mode nembus: tidak ada dorongan fisika
     }
 
+        public void ActivateShield(float duration)
+    {
+        if (_shieldRoutine != null) StopCoroutine(_shieldRoutine);
+        _shieldRoutine = StartCoroutine(ShieldRoutine(duration));
+    }
+
+    private IEnumerator ShieldRoutine(float duration)
+    {
+        isShielded = true;
+        if (birdCollider != null) birdCollider.isTrigger = true;   // ghost: menembus obstacle
+
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            if (_sr != null)
+            {
+                float wave = (Mathf.Sin(Time.time * shieldBlinkFreq * Mathf.PI * 2f) + 1f) * 0.5f;
+                _sr.color = Color.Lerp(Color.white, shieldColor, wave * 0.7f);
+            }
+            yield return null;
+        }
+
+        isShielded = false;
+        OnShieldEnded?.Invoke();
+        if (_sr != null) _sr.color = Color.white;
+        if (birdCollider != null && !isInvincible) birdCollider.isTrigger = false;
+        _shieldRoutine = null;
+    }
+
+    public void ActivateBoostVisual(float duration)
+    {
+        if (_boostVisualRoutine != null) StopCoroutine(_boostVisualRoutine);
+        _boostVisualRoutine = StartCoroutine(BoostVisualRoutine(duration));
+    }
+
+    private IEnumerator BoostVisualRoutine(float duration)
+    {
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            if (_sr != null && !isShielded)
+            {
+                // blink gradasi: alpha berkedip cepat = rasa "dash"
+                float wave = (Mathf.Sin(t * 18f) + 1f) * 0.5f;
+                _sr.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.45f, 1f, wave));
+            }
+            yield return null;
+        }
+        if (_sr != null && !isShielded) _sr.color = Color.white;
+        _boostVisualRoutine = null;
+    }
+
     private void UpdateInvincibility()
     {
         if (!isInvincible) return;
@@ -199,7 +269,7 @@ public class BirdController : MonoBehaviour
         {
             isInvincible = false;
             if (sr != null) sr.enabled = true;
-                if (birdCollider != null) birdCollider.isTrigger = false;  // padat lagi setelah i-frames habis
+                if (birdCollider != null && !isShielded) birdCollider.isTrigger = false;
         }
     }
 
@@ -210,6 +280,7 @@ public class BirdController : MonoBehaviour
 
         isDead = true;
         flapQueued = false;
+        OnDied?.Invoke();
 
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Kinematic;
@@ -231,11 +302,13 @@ public class BirdController : MonoBehaviour
     }
 
     public void TakeDamage()
-    {
+    {   
+        if (isShielded) return;   // perisai aktif: damage diabaikan
         if (isInvincible || isDead) return;
 
         
         currentHealth--;
+        OnDamaged?.Invoke();
         RepositionAfterHit();
             if (worldScroller != null) worldScroller.TriggerHitSlowMo();
         UpdateHealthUI();
@@ -257,6 +330,11 @@ public class BirdController : MonoBehaviour
         rb.bodyType = isKinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
     }
 
+    public void SetGhostForOutro(bool ghost)
+    {
+        if (birdCollider != null) birdCollider.isTrigger = ghost;
+    }
+
     public void ResetBird(Vector2 spawnPosition)
     {
         currentHealth = maxHealth;
@@ -264,6 +342,7 @@ public class BirdController : MonoBehaviour
         isInvincible = false;
         flapQueued = false;
         isPoseDiving = false;
+        isShielded = false;
         rb.bodyType = RigidbodyType2D.Dynamic;
         rb.linearVelocity = Vector2.zero;
         transform.position = spawnPosition;
@@ -272,6 +351,7 @@ public class BirdController : MonoBehaviour
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.enabled = true;
         if (birdCollider != null) birdCollider.isTrigger = false;
+        if (_sr != null) _sr.color = Color.white;
     
         UpdateHealthUI();
         StartInvincibility();
