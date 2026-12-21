@@ -193,7 +193,6 @@ public class GameManager : MonoBehaviour
 
             case GameState.LevelComplete:
                 SetWorldActive(false);
-                SetCountdownText("LEVEL COMPLETE!");
                 SetGameOverPanel(false);
                 SetPausePanel(false);
                 SetLevelCompletePanel(true);

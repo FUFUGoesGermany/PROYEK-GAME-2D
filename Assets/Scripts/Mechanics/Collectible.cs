@@ -43,4 +43,4 @@ public class Collectible : MonoBehaviour
         OnPicked?.Invoke(type);
         Destroy(gameObject);
     }
-}
+}   
