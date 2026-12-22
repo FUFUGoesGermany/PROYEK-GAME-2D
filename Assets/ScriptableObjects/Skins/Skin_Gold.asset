@@ -17,7 +17,7 @@ MonoBehaviour:
   price: 15
   isDefault: 0
   idleFrames:
-  - {fileID: -3812864457866964581, guid: c57b233154943d04fb2859be9c696830, type: 3}
+  - {fileID: 6509467706572122410, guid: c57b233154943d04fb2859be9c696830, type: 3}
   flapFrames:
   - {fileID: 6509467706572122410, guid: c57b233154943d04fb2859be9c696830, type: 3}
   - {fileID: -314335569239682392, guid: c57b233154943d04fb2859be9c696830, type: 3}
