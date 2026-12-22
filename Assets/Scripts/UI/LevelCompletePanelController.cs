@@ -30,6 +30,11 @@ public class LevelCompletePanelController : MonoBehaviour
     [Header("Level")]
     [SerializeField] private int totalLevels = 2;
 
+    [Header("Time")]
+    [SerializeField] private TextMeshProUGUI timeText;
+    [SerializeField] private TextMeshProUGUI bestTimeText;
+    [SerializeField] private GameObject newRecordBadge;   // opsional: objek "REKOR BARU!"
+
     private int _foodAtLevelStart;
     private bool _playingSnapshotTaken;
     private bool _wasLevelComplete;
@@ -74,6 +79,17 @@ public class LevelCompletePanelController : MonoBehaviour
         SaveSystem.SubmitStars(levelIdx, stars);
         int foodTotal = cm != null ? cm.FoodTotal : 0;
         int foodEarned = Mathf.Max(0, foodTotal - _foodAtLevelStart);
+
+        var timer = FindFirstObjectByType<GameplayTimer>();
+        float time = timer != null ? timer.Elapsed : 0f;
+
+        if (timeText != null) timeText.text = $"Waktu: {GameplayTimer.Format(time)}";
+
+        bool newRecord = SaveSystem.SubmitTime(levelIdx, time);
+        float best = SaveSystem.GetBestTime(levelIdx);
+        if (bestTimeText != null)
+            bestTimeText.text = (best < float.MaxValue) ? $"Terbaik: {GameplayTimer.Format(best)}" : "Terbaik: -";
+        if (newRecordBadge != null) newRecordBadge.SetActive(newRecord);
 
         if (foodEarnedText != null) foodEarnedText.text = $"+{foodEarned}";
         if (foodTotalText != null) foodTotalText.text = $"Total: {foodTotal}";

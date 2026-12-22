@@ -6,6 +6,8 @@ using UnityEngine;
 public class SaveData
 {
     public int version = 1;
+    public bool audioMuted = false;
+    
 
     [Header("Currency")]
     public int food = 0;
@@ -26,12 +28,14 @@ public class SaveData
     [Header("Stats")]
     public int totalRuns = 0;
     public int totalWins = 0;
+    public List<float> bestTimes = new List<float>();   // per index level (detik)
 }
 
 public static class SaveSystem
 {
     private const string Key = "ff_save_v1";
     private static SaveData _data;
+    public static bool IsFreshSave { get; private set; }
 
     public static SaveData Data
     {
@@ -51,7 +55,11 @@ public static class SaveSystem
             try { _data = JsonUtility.FromJson<SaveData>(json); }
             catch (Exception e) { Debug.LogWarning($"[SaveSystem] Save rusak, mulai baru: {e.Message}"); }
         }
+        IsFreshSave = (_data == null);
         if (_data == null) _data = new SaveData();
+        if (_data.ownedSkins == null) _data.ownedSkins = new List<string>();
+        if (_data.bestStars == null) _data.bestStars = new List<int>();
+        if (_data.bestTimes == null) _data.bestTimes = new List<float>();
 
         MigrateOldKeys();
     }
@@ -110,6 +118,27 @@ public static class SaveSystem
             Save();
             Debug.Log($"[SaveSystem] Rekor bintang level {levelIndex + 1} = {stars}");
         }
+    }
+
+    public static float GetBestTime(int levelIndex)
+    {
+        var list = Data.bestTimes;
+        while (list.Count <= levelIndex) list.Add(float.MaxValue);
+        return list[levelIndex];
+    }
+
+    // true = rekor baru
+    public static bool SubmitTime(int levelIndex, float time)
+    {
+        var list = Data.bestTimes;
+        while (list.Count <= levelIndex) list.Add(float.MaxValue);
+        if (time < list[levelIndex])
+        {
+            list[levelIndex] = time;
+            Save();
+            return true;
+        }
+        return false;
     }
 
 #if UNITY_EDITOR

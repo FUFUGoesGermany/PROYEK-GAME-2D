@@ -5,13 +5,21 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    [Header("Volume (0-1), tersimpan di PlayerPrefs")]
+    [Header("SFX Default")]
+    [Tooltip("SFX klik default untuk semua tombol (UIButtonSound tanpa clip otomatis pakai ini)")]
+    [SerializeField] private AudioClip uiClickClip;
+    [SerializeField] private float uiClickVolume = 0.8f;
+
+    [Header("Volume (0-1), tersimpan di SaveSystem")]
     [Range(0f, 1f)] [SerializeField] private float masterVolume = 1f;
     [Range(0f, 1f)] [SerializeField] private float bgmVolume = 0.7f;
     [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.9f;
 
     private AudioSource _bgm;
     private AudioSource _sfx;
+    private bool _muted;
+
+    private float EffectiveMaster => _muted ? 0f : masterVolume;
 
     private void Awake()
     {
@@ -23,10 +31,17 @@ public class AudioManager : MonoBehaviour
         _bgm.loop = true;
         _sfx = gameObject.AddComponent<AudioSource>();
 
+        if (SaveSystem.IsFreshSave)
+        {
+            SaveSystem.Data.volMaster = masterVolume;
+            SaveSystem.Data.volBgm = bgmVolume;
+            SaveSystem.Data.volSfx = sfxVolume;
+            SaveSystem.Save();
+        }
+
         LoadVolumes();
     }
 
-    // Untuk editor play-langsung & pemanggil awal: pastikan instance ada
     public static AudioManager Ensure()
     {
         if (Instance == null)
@@ -71,7 +86,7 @@ public class AudioManager : MonoBehaviour
         _bgm.volume = 0f;
         _bgm.Play();
 
-        float target = bgmVolume * masterVolume;
+        float target = bgmVolume * EffectiveMaster;
         float t2 = 0f;
         while (t2 < fade)
         {
@@ -100,18 +115,36 @@ public class AudioManager : MonoBehaviour
     public void PlaySFX(AudioClip clip, float volumeScale = 1f)
     {
         if (clip == null) return;
-        _sfx.PlayOneShot(clip, volumeScale * sfxVolume * masterVolume);
+        _sfx.PlayOneShot(clip, volumeScale * sfxVolume * EffectiveMaster);
     }
 
-    // ================= Volume =================
+    public void PlayUIClick() => PlaySFX(uiClickClip, uiClickVolume);
+
+    // ================= VOLUME & MUTE =================
+    public bool IsMuted => _muted;
+
+    public void SetMuted(bool muted)
+    {
+        _muted = muted;
+        SaveSystem.Data.audioMuted = muted;
+        SaveSystem.Save();
+        ApplyVolumes();
+        Debug.Log($"[AudioManager] Audio {(muted ? "OFF" : "ON")}");
+    }
+
     public void SetVolumes(float master, float bgm, float sfx)
     {
         masterVolume = master; bgmVolume = bgm; sfxVolume = sfx;
-        SaveSystem.Data.volMaster = masterVolume;
-        SaveSystem.Data.volBgm = bgmVolume;
-        SaveSystem.Data.volSfx = sfxVolume;
+        SaveSystem.Data.volMaster = master;
+        SaveSystem.Data.volBgm = bgm;
+        SaveSystem.Data.volSfx = sfx;
         SaveSystem.Save();
-        if (_bgm != null) _bgm.volume = bgmVolume * masterVolume;
+        ApplyVolumes();
+    }
+
+    private void ApplyVolumes()
+    {
+        if (_bgm != null) _bgm.volume = bgmVolume * EffectiveMaster;
     }
 
     private void LoadVolumes()
@@ -119,6 +152,8 @@ public class AudioManager : MonoBehaviour
         masterVolume = SaveSystem.Data.volMaster;
         bgmVolume = SaveSystem.Data.volBgm;
         sfxVolume = SaveSystem.Data.volSfx;
+        _muted = SaveSystem.Data.audioMuted;
+        ApplyVolumes();
     }
 
     private void OnApplicationQuit() => SaveSystem.Save();

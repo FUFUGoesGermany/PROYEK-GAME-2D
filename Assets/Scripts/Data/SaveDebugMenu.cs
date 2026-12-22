@@ -5,6 +5,24 @@ using UnityEditor;
 public static class SaveDebugMenu
 {
     [MenuItem("FlapFufu/Save/Print Save Data")]
+    [MenuItem("FlapFufu/Audio/BGM 30%")] private static void Bgm30() => SetBgm(0.3f);
+    [MenuItem("FlapFufu/Audio/BGM 50%")] private static void Bgm50() => SetBgm(0.5f);
+    [MenuItem("FlapFufu/Audio/BGM 70%")] private static void Bgm70() => SetBgm(0.7f);
+    [MenuItem("FlapFufu/Audio/BGM 100%")] private static void Bgm100() => SetBgm(1f);
+
+    
+    private static void SetBgm(float v)
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetVolumes(SaveSystem.Data.volMaster, v, SaveSystem.Data.volSfx);
+        else
+        {
+            SaveSystem.Data.volBgm = v;
+            SaveSystem.Save();
+        }
+        Debug.Log($"[Audio] BGM volume = {v}");
+    }
+
     private static void PrintSave()
     {
         Debug.Log("[SaveSystem] ISI SAVE:\n" + JsonUtility.ToJson(SaveSystem.Data, true));
