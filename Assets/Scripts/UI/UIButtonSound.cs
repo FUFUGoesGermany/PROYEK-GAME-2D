@@ -4,7 +4,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class UIButtonSound : MonoBehaviour
 {
-    [SerializeField] private AudioClip clickClip;   // isi begitu Nanda kirim SFX UI click
+    [Tooltip("Kosongkan = pakai SFX klik default dari AudioManager")]
+    [SerializeField] private AudioClip clickClip;
     [SerializeField] private float volume = 1f;
     private Button _btn;
 
@@ -19,5 +20,10 @@ public class UIButtonSound : MonoBehaviour
         if (_btn != null) _btn.onClick.RemoveListener(Play);
     }
 
-    private void Play() => AudioManager.Ensure().PlaySFX(clickClip, volume);
+    private void Play()
+    {
+        var am = AudioManager.Ensure();
+        if (clickClip != null) am.PlaySFX(clickClip, volume);
+        else am.PlayUIClick();
+    }
 }

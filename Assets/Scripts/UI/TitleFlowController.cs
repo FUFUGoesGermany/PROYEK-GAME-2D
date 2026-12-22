@@ -1,93 +1,96 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class TitleFlowController : MonoBehaviour
 {
     public enum FlowState { Title, Panning, Menu }
+    public FlowState State { get; private set; } = FlowState.Title;
+    public event Action OnMenuArrived;
 
-    [Header("References")]
-    [SerializeField] private Camera mainCamera;
-    [SerializeField] private MenuManager menuManager;
-    [SerializeField] private CanvasGroup titleGroup; // wadah logo + press space
-
-    [Header("Input")]
-    [SerializeField] private KeyCode startKey = KeyCode.Space;
-    [Tooltip("Untuk demo pameran: klik / tombol apa pun juga bisa mulai")]
-    [SerializeField] private bool allowAnyKeyOrClick = true;
-
-    [Header("Pan Kamera")]
-    [SerializeField] private float skyY = 0f;
-    [SerializeField] private bool autoMenuYFromCamera = true;
-    [SerializeField] private float manualMenuY = -10.8f;
-    [SerializeField] private float panDuration = 1.6f;
+    [Header("Jalur Kamera (turun vertikal)")]
+    [Tooltip("Titik Y kamera saat main menu (X & Z kamera dipertahankan)")]
+    [SerializeField] private Transform menuCamPoint;
+    [SerializeField] private float panFallbackDistance = 10f;
+    [SerializeField] private float panDuration = 1.2f;
     [SerializeField] private AnimationCurve panCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-    [Header("Fade")]
-    [SerializeField] private float titleFadeOut = 0.4f;
+    [Header("Title UI (di dalam Canvas)")]
+    [Tooltip("Root logo besar + Press SPACE; di-fade-out saat accept")]
+    [SerializeField] private GameObject titleRoot;
+    [SerializeField] private float titleFadeOut = 0.35f;
 
-    public FlowState State { get; private set; } = FlowState.Title;
+    [Header("Feedback")]
+    [Tooltip("Opsional: whoosh transisi. Kosong = pakai SFX klik default")]
+    [SerializeField] private AudioClip acceptClip;
 
-    private float _menuY;
+    private Camera _cam;
+    private bool _accepted;
 
     private void Awake()
     {
-        if (mainCamera == null) mainCamera = Camera.main;
-        if (menuManager == null) menuManager = FindFirstObjectByType<MenuManager>();
-
-        _menuY = autoMenuYFromCamera
-            ? skyY - (2f * mainCamera.orthographicSize)   // tepat satu layar di bawah
-            : manualMenuY;
-
-        mainCamera.transform.position = new Vector3(0f, skyY, mainCamera.transform.position.z);
+        _cam = Camera.main;
+        State = FlowState.Title;
     }
 
     private void Update()
     {
-        if (State != FlowState.Title) return;
+        if (State != FlowState.Title || _accepted) return;
 
-        bool pressed = Input.GetKeyDown(startKey)
-                    || (allowAnyKeyOrClick && (Input.anyKeyDown || Input.GetMouseButtonDown(0)));
+        // FIX: HANYA Space atau klik kiri. Tombol lain tidak boleh melanjutkan.
+        bool accept = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
+        if (!accept) return;
 
-        if (pressed) StartCoroutine(PanToMenu());
+        _accepted = true;
+
+        var am = AudioManager.Ensure();
+        if (acceptClip != null) am.PlaySFX(acceptClip);
+        else am.PlayUIClick();
+
+        StartCoroutine(PanRoutine());
     }
 
-    private IEnumerator PanToMenu()
+    private IEnumerator PanRoutine()
     {
         State = FlowState.Panning;
 
-        // 1) fade keluar title
-        yield return Fade(titleGroup, 0f, titleFadeOut);
-        if (titleGroup != null) titleGroup.gameObject.SetActive(false);
+        if (titleRoot != null)
+        {
+            var cg = titleRoot.GetComponent<CanvasGroup>();
+            if (cg == null) cg = titleRoot.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            StartCoroutine(FadeOutTitle(cg));
+        }
 
-        // 2) kamera turun mulus
-        Vector3 from = mainCamera.transform.position;
-        Vector3 to = new Vector3(from.x, _menuY, from.z);
+        Vector3 from = _cam.transform.position;
+        Vector3 to = (menuCamPoint != null)
+            ? new Vector3(from.x, menuCamPoint.position.y, from.z)
+            : from + Vector3.down * panFallbackDistance;
+
         float t = 0f;
         while (t < panDuration)
         {
             t += Time.unscaledDeltaTime;
             float k = panCurve.Evaluate(Mathf.Clamp01(t / panDuration));
-            mainCamera.transform.position = Vector3.Lerp(from, to, k);
+            _cam.transform.position = Vector3.Lerp(from, to, k);
             yield return null;
         }
-        mainCamera.transform.position = to;
+        _cam.transform.position = to;
 
-        // 3) serahkan ke MenuManager
         State = FlowState.Menu;
-        if (menuManager != null) menuManager.OpenExclusive("menu");
+        OnMenuArrived?.Invoke();   // MenuReveal & MainMenuBGM mendengarkan ini
     }
 
-    private IEnumerator Fade(CanvasGroup group, float target, float duration)
+    private IEnumerator FadeOutTitle(CanvasGroup cg)
     {
-        if (group == null) yield break;
-        float from = group.alpha;
         float t = 0f;
-        while (t < duration)
+        while (t < titleFadeOut)
         {
             t += Time.unscaledDeltaTime;
-            group.alpha = Mathf.Lerp(from, target, Mathf.Clamp01(t / duration));
+            cg.alpha = 1f - Mathf.Clamp01(t / titleFadeOut);
             yield return null;
         }
-        group.alpha = target;
+        cg.alpha = 0f;
+        titleRoot.SetActive(false);
     }
 }

@@ -6,6 +6,8 @@ using UnityEngine;
 public class SaveData
 {
     public int version = 1;
+    public bool audioMuted = false;
+    
 
     [Header("Currency")]
     public int food = 0;
@@ -33,6 +35,7 @@ public static class SaveSystem
 {
     private const string Key = "ff_save_v1";
     private static SaveData _data;
+    public static bool IsFreshSave { get; private set; }
 
     public static SaveData Data
     {
@@ -52,6 +55,7 @@ public static class SaveSystem
             try { _data = JsonUtility.FromJson<SaveData>(json); }
             catch (Exception e) { Debug.LogWarning($"[SaveSystem] Save rusak, mulai baru: {e.Message}"); }
         }
+        IsFreshSave = (_data == null);
         if (_data == null) _data = new SaveData();
         if (_data.ownedSkins == null) _data.ownedSkins = new List<string>();
         if (_data.bestStars == null) _data.bestStars = new List<int>();
