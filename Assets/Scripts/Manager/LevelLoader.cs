@@ -1,25 +1,33 @@
 using UnityEngine;
 
+// Jalan lebih dulu dari script lain agar root level benar sejak awal
+[DefaultExecutionOrder(-100)]
 public class LevelLoader : MonoBehaviour
 {
-    [Tooltip("Index 0 = Level 1, 1 = Level 2 (sesuai GameFlowManager.SelectedLevelIndex)")]
+    [Tooltip("Urutan root: element 0 = Level_1, element 1 = Level_2, dst.")]
     [SerializeField] private GameObject[] levelRoots;
 
-    private void Start()
+    private void Awake()
     {
-        // Play langsung di editor (tanpa lewat MainMenu) -> biarkan susunan editor apa adanya
-        if (GameFlowManager.Instance == null)
+        int idx = GameFlowManager.Instance != null ? GameFlowManager.Instance.SelectedLevelIndex : 0;
+        Debug.Log($"[LevelLoader] Awake membaca index: {idx}");
+        Apply(idx);
+    }
+
+    public void Apply(int idx)
+    {
+        if (levelRoots == null || levelRoots.Length == 0)
         {
-            Debug.Log("[LevelLoader] GameFlowManager tidak ada (play langsung di editor) - pakai layout aktif di editor.");
+            Debug.LogError("[LevelLoader] levelRoots KOSONG! Drag Level_1 & Level_2 ke array.");
             return;
         }
-
-        int idx = GameFlowManager.Instance.SelectedLevelIndex;
         idx = Mathf.Clamp(idx, 0, levelRoots.Length - 1);
 
         for (int i = 0; i < levelRoots.Length; i++)
         {
-            if (levelRoots[i] != null) levelRoots[i].SetActive(i == idx);
+            if (levelRoots[i] != null)
+                levelRoots[i].SetActive(i == idx);   // yang lain PASTI mati
         }
+        Debug.Log($"[LevelLoader] Level aktif: {idx + 1}");
     }
 }

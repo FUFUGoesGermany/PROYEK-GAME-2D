@@ -23,6 +23,7 @@ public class EnemySpawnTrigger : MonoBehaviour
     [SerializeField] private float interval = 1.2f;
     [SerializeField] private float yOffsetRandom = 0f;
     [SerializeField] private bool spawnOnce = true;
+    public static event System.Action OnSpawned;
 
     private bool _triggered;
     private GameManager _gameManager;
@@ -95,6 +96,8 @@ public class EnemySpawnTrigger : MonoBehaviour
         {
             Debug.LogWarning("[EnemySpawn] PARENT TIDAK KETEMU - spawn jatuh ke scene root!");
         }
+
+        OnSpawned?.Invoke();
 
         Debug.Log($"[EnemySpawn] parent = {(go.transform.parent != null ? go.transform.parent.name : "SCENE ROOT!")}");
 

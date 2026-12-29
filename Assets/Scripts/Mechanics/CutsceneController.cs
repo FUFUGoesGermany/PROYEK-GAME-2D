@@ -2,45 +2,52 @@ using System;
 using System.Collections;
 using UnityEngine;
 
+public enum IntroStyle { AriseDiagonal, FlyInFromLeft }
+public enum OutroStyle { WindowExit, SkyAscent }
+
+[Serializable]
+public class LevelCutsceneConfig
+{
+    [Header("Style")]
+    public IntroStyle introStyle = IntroStyle.AriseDiagonal;
+    public OutroStyle outroStyle = OutroStyle.WindowExit;
+
+    [Header("Borders (set per level di scene)")]
+    public Transform introBorder;
+    [Tooltip("Opsional; kosong = posisi spawn bird")]
+    public Transform introEndTarget;
+    public Transform outroBorder;
+    [Tooltip("Dipakai hanya oleh WindowExit")]
+    public Transform outroCameraAnchor;
+
+    [Header("Intro")]
+    public float introCloseUpSize = 2.5f;
+    public float introNormalSize = 5.4f;
+    public float introDuration = 2.2f;
+    public float introSettleDuration = 0.4f;
+
+    [Header("Outro")]
+    public float outroCloseUpSize = 2.5f;
+    public float outroCamMoveDuration = 0.6f;
+    public float outroFlySpeed = 5f;
+    public float outroTargetY = 1.5f;
+    public float outroClimbRate = 2.5f;
+    public float outroEndBeat = 0.5f;
+    [Tooltip("SkyAscent: kecepatan Fufu naik")]
+    public float ascentSpeed = 4f;
+}
+
 public class CutsceneController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private BirdController bird;
     [SerializeField] private Camera mainCamera;
 
-    [Header("Border Transforms (set manual di scene)")]
-    [Tooltip("Titik MULAI Fufu saat intro (kiri-bawah spawn)")]
-    [SerializeField] private Transform introBorder;
-    [Tooltip("Batas X lolos Fufu saat outro (tepat di kanan jendela)")]
-    [SerializeField] private Transform outroBorder;
-    [Tooltip("OPSIONAL target akhir intro (kosongkan = posisi spawn bird)")]
-    [SerializeField] private Transform introEndTarget;
-    [Tooltip("Posisi kamera TERKUNCI saat outro = framing jendela")]
-    [SerializeField] private Transform outroCameraAnchor;
+    [Header("Konfigurasi per level (index = SelectedLevelIndex)")]
+    [SerializeField] private LevelCutsceneConfig[] levelConfigs;
 
-    [Header("Intro: arise diagonal")]
-    [SerializeField] private float introStartYOffset = -9f;
-    [SerializeField] private float introDuration = 2.4f;
-    [SerializeField] private AnimationCurve introRiseCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-    [SerializeField] private float introCloseUpSize = 2.5f;
-    [SerializeField] private float introNormalSize = 5.4f;
-    [SerializeField] private float introSettleDuration = 0.4f;
-
-    [Header("Outro: window exit")]
-    [Tooltip("Ortho kamera saat terkunci di jendela")]
-    [SerializeField] private float outroFinalSize = 5.4f;
-    [Tooltip("Durasi kamera glide ke framing jendela")]
-    [SerializeField] private float outroCamMoveDuration = 0.6f;
-    [Tooltip("Kecepatan Fufu terbang ke kanan (unit/dtk; screen speed = ini + scroll)")]
-    [SerializeField] private float outroFlySpeed = 5f;
-    [Tooltip("Tinggi tujuan Fufu saat keluar (samakan dengan tinggi jendela)")]
-    [SerializeField] private float outroTargetY = 1.5f;
-    [SerializeField] private float outroClimbRate = 2.5f;
-    [Tooltip("Jeda tenang setelah Fufu lolos jendela")]
-    [SerializeField] private float outroEndBeat = 0.5f;
-    [SerializeField] private float outroMaxDuration = 6f;
-
-    [Header("Fufu")]
+    [Header("Kurva & Fufu (global)")]
+    [SerializeField] private AnimationCurve riseCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
     [SerializeField] private float flapInterval = 0.28f;
 
     private Coroutine _activeRoutine;
@@ -51,95 +58,130 @@ public class CutsceneController : MonoBehaviour
         if (mainCamera == null) mainCamera = Camera.main;
     }
 
+    private LevelCutsceneConfig Config
+    {
+        get
+        {
+            if (levelConfigs == null || levelConfigs.Length == 0) return null;
+            int idx = GameFlowManager.Instance != null ? GameFlowManager.Instance.SelectedLevelIndex : 0;
+            idx = Mathf.Clamp(idx, 0, levelConfigs.Length - 1);
+            return levelConfigs[idx];
+        }
+    }
+
+    private bool SkipPressed() => Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
+
     public void PlayIntro(Action onComplete)
     {
         if (_activeRoutine != null) StopCoroutine(_activeRoutine);
-        _activeRoutine = StartCoroutine(IntroRoutine(onComplete));
+        var cfg = Config;
+        if (cfg == null) { onComplete?.Invoke(); return; }
+        _activeRoutine = StartCoroutine(
+            cfg.introStyle == IntroStyle.FlyInFromLeft ? IntroFlyIn(cfg, onComplete) : IntroArise(cfg, onComplete));
     }
 
     public void PlayOutro(Action onComplete)
     {
         if (_activeRoutine != null) StopCoroutine(_activeRoutine);
-        _activeRoutine = StartCoroutine(OutroRoutine(onComplete));
+        var cfg = Config;
+        if (cfg == null) { onComplete?.Invoke(); return; }
+        _activeRoutine = StartCoroutine(
+            cfg.outroStyle == OutroStyle.SkyAscent ? OutroSkyAscent(cfg, onComplete) : OutroWindowExit(cfg, onComplete));
     }
 
-    // ============ INTRO v3 (tidak berubah) ============
-    private IEnumerator IntroRoutine(Action onComplete)
+    // ========== INTRO A: ARISE DIAGONAL (L1) ==========
+    private IEnumerator IntroArise(LevelCutsceneConfig cfg, Action onComplete)
     {
-        if (bird == null || mainCamera == null) { onComplete?.Invoke(); yield break; }
-
         var camFollow = mainCamera.GetComponent<CameraFollow>();
         var confiner = mainCamera.GetComponent<CameraConfiner>();
         if (camFollow != null) camFollow.SetFrozen(true);
         if (confiner != null) confiner.SetXLocked(false);
 
-        Vector3 endPos = (introEndTarget != null) ? introEndTarget.position : bird.transform.position;
-        Vector3 startPos = (introBorder != null)
-            ? introBorder.position
-            : new Vector3(endPos.x, endPos.y + introStartYOffset, endPos.z);
+        Vector3 endPos = cfg.introEndTarget != null ? cfg.introEndTarget.position : bird.transform.position;
+        Vector3 startPos = cfg.introBorder != null ? cfg.introBorder.position : endPos + Vector3.down * 9f;
 
         bird.SetBirdKinematic(true);
         bird.transform.position = startPos;
 
         float camZ = mainCamera.transform.position.z;
         Vector3 camHome = mainCamera.transform.position;
-
         mainCamera.transform.position = new Vector3(startPos.x, startPos.y, camZ);
-        mainCamera.orthographicSize = introCloseUpSize;
+        mainCamera.orthographicSize = cfg.introCloseUpSize;
 
-        float t = 0f;
-        float flapTimer = 0f;
+        float t = 0f, flapTimer = 0f;
         bool skipped = false;
-
-        while (t < introDuration)
+        while (t < cfg.introDuration)
         {
             t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / introDuration);
-            float eased = introRiseCurve.Evaluate(k);
-
+            float eased = riseCurve.Evaluate(Mathf.Clamp01(t / cfg.introDuration));
             bird.transform.position = Vector3.Lerp(startPos, endPos, eased);
             mainCamera.transform.position = new Vector3(mainCamera.transform.position.x, bird.transform.position.y, camZ);
-            mainCamera.orthographicSize = Mathf.Lerp(introCloseUpSize, introNormalSize, eased);
+            mainCamera.orthographicSize = Mathf.Lerp(cfg.introCloseUpSize, cfg.introNormalSize, eased);
 
             flapTimer += Time.unscaledDeltaTime;
             if (flapTimer >= flapInterval) { flapTimer = 0f; bird.TriggerFlapVisual(); }
-
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) { skipped = true; break; }
+            if (SkipPressed()) { skipped = true; break; }
             yield return null;
         }
 
         bird.transform.position = endPos;
 
-        if (!skipped && introSettleDuration > 0f)
+        if (!skipped && cfg.introSettleDuration > 0f)
         {
             Vector3 camFrom = mainCamera.transform.position;
             float orthoFrom = mainCamera.orthographicSize;
             float s = 0f;
-            while (s < introSettleDuration)
+            while (s < cfg.introSettleDuration)
             {
                 s += Time.unscaledDeltaTime;
-                float k2 = Mathf.Clamp01(s / introSettleDuration);
-                mainCamera.transform.position = Vector3.Lerp(camFrom, new Vector3(camHome.x, endPos.y, camZ), k2);
-                mainCamera.orthographicSize = Mathf.Lerp(orthoFrom, introNormalSize, k2);
+                float k = Mathf.Clamp01(s / cfg.introSettleDuration);
+                mainCamera.transform.position = Vector3.Lerp(camFrom, new Vector3(camHome.x, endPos.y, camZ), k);
+                mainCamera.orthographicSize = Mathf.Lerp(orthoFrom, cfg.introNormalSize, k);
                 yield return null;
             }
         }
 
         mainCamera.transform.position = new Vector3(camHome.x, endPos.y, camZ);
-        mainCamera.orthographicSize = introNormalSize;
-
+        mainCamera.orthographicSize = cfg.introNormalSize;
         if (confiner != null) confiner.SetXLocked(true);
         if (camFollow != null) camFollow.SetFrozen(false);
-
-        _activeRoutine = null;
-        onComplete?.Invoke();
+        Done(onComplete);
     }
 
-    // ============ OUTRO v4: kamera terkunci di jendela, Fufu keluar melewatinya ============
-    private IEnumerator OutroRoutine(Action onComplete)
+    // ========== INTRO B: FLY-IN DARI KIRI, KAMERA STAY (L2) ==========
+    private IEnumerator IntroFlyIn(LevelCutsceneConfig cfg, Action onComplete)
     {
-        if (bird == null || mainCamera == null) { onComplete?.Invoke(); yield break; }
+        var camFollow = mainCamera.GetComponent<CameraFollow>();
+        if (camFollow != null) camFollow.SetFrozen(true);
+        // Confiner TIDAK dilepas: kamera tetap di framing rumah sepanjang intro
 
+        Vector3 endPos = cfg.introEndTarget != null ? cfg.introEndTarget.position : bird.transform.position;
+        Vector3 startPos = cfg.introBorder != null ? cfg.introBorder.position : endPos + Vector3.left * 14f;
+
+        bird.SetBirdKinematic(true);
+        bird.transform.position = startPos;
+
+        float t = 0f, flapTimer = 0f;
+        while (t < cfg.introDuration)
+        {
+            t += Time.unscaledDeltaTime;
+            float eased = riseCurve.Evaluate(Mathf.Clamp01(t / cfg.introDuration));
+            bird.transform.position = Vector3.Lerp(startPos, endPos, eased);
+
+            flapTimer += Time.unscaledDeltaTime;
+            if (flapTimer >= flapInterval) { flapTimer = 0f; bird.TriggerFlapVisual(); }
+            if (SkipPressed()) break;
+            yield return null;
+        }
+
+        bird.transform.position = endPos;
+        if (camFollow != null) camFollow.SetFrozen(false);
+        Done(onComplete);
+    }
+
+    // ========== OUTRO A: WINDOW EXIT (L1) ==========
+    private IEnumerator OutroWindowExit(LevelCutsceneConfig cfg, Action onComplete)
+    {
         var camFollow = mainCamera.GetComponent<CameraFollow>();
         var confiner = mainCamera.GetComponent<CameraConfiner>();
         if (camFollow != null) camFollow.SetFrozen(true);
@@ -148,104 +190,128 @@ public class CutsceneController : MonoBehaviour
         float camZ = mainCamera.transform.position.z;
         Vector3 camFrom = mainCamera.transform.position;
         float orthoFrom = mainCamera.orthographicSize;
-
-        Vector3 camTarget = (outroCameraAnchor != null)
-            ? new Vector3(outroCameraAnchor.position.x, outroCameraAnchor.position.y, camZ)
+        Vector3 camTarget = cfg.outroCameraAnchor != null
+            ? new Vector3(cfg.outroCameraAnchor.position.x, cfg.outroCameraAnchor.position.y, camZ)
             : camFrom;
-        float orthoTarget = outroFinalSize;
 
         bird.SetBirdKinematic(false);
         bird.SetGhostForOutro(true);
 
-        float targetX = (outroBorder != null) ? outroBorder.position.x : float.MaxValue;
-        Debug.Log($"[Outro] mulai: bird.x={bird.transform.position.x:F2} | targetX={(outroBorder != null ? targetX.ToString("F2") : "viewport-exit")}");
-
+        float targetX = cfg.outroBorder != null ? cfg.outroBorder.position.x : camTarget.x + 15f;
         float flapTimer = 0f;
-        bool skipped = false;
-        bool done = false;
+        bool skipped = false, done = false;
         float total = 0f;
 
-        // Beat 1: kamera glide ke framing jendela
         float t = 0f;
-        while (t < outroCamMoveDuration)
+        while (t < cfg.outroCamMoveDuration)
         {
             t += Time.unscaledDeltaTime;
             total += Time.unscaledDeltaTime;
-            float k = EaseOutCubic(Mathf.Clamp01(t / outroCamMoveDuration));
+            float k = EaseOutCubic(Mathf.Clamp01(t / cfg.outroCamMoveDuration));
             mainCamera.transform.position = Vector3.Lerp(camFrom, camTarget, k);
-            mainCamera.orthographicSize = Mathf.Lerp(orthoFrom, orthoTarget, k);
+            mainCamera.orthographicSize = Mathf.Lerp(orthoFrom, cfg.outroCloseUpSize, k);
 
-            FlyBirdStep(ref flapTimer);
-            if (CheckOutroEnd(targetX)) { done = true; break; }
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) { skipped = true; break; }
+            FlyStep(cfg, ref flapTimer, true);
+            if (BirdPassedX(targetX)) { done = true; break; }
+            if (SkipPressed()) { skipped = true; break; }
             yield return null;
         }
 
-        // Beat 2: kamera TERKUNCI di jendela; Fufu melintasi dan keluar
         mainCamera.transform.position = camTarget;
-        mainCamera.orthographicSize = orthoTarget;
+        mainCamera.orthographicSize = cfg.outroCloseUpSize;
 
         while (!done && !skipped)
         {
             total += Time.unscaledDeltaTime;
-            FlyBirdStep(ref flapTimer);
-            if (CheckOutroEnd(targetX) || total >= outroMaxDuration) { done = true; break; }
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) { skipped = true; break; }
+            FlyStep(cfg, ref flapTimer, true);
+            if (BirdPassedX(targetX) || total >= 6f) { done = true; break; }
+            if (SkipPressed()) { skipped = true; break; }
             yield return null;
         }
 
-        // Beat 3: jeda tenang menikmati jendela
-        if (!skipped && outroEndBeat > 0f)
-            yield return new WaitForSecondsRealtime(outroEndBeat);
+        if (!skipped && cfg.outroEndBeat > 0f)
+            yield return new WaitForSecondsRealtime(cfg.outroEndBeat);
 
         bird.transform.position = new Vector3(bird.transform.position.x + 5f, bird.transform.position.y, 0f);
         mainCamera.transform.position = camTarget;
-        mainCamera.orthographicSize = orthoTarget;
+        mainCamera.orthographicSize = cfg.outroCloseUpSize;
+        Done(onComplete);
+    }
 
-        Debug.Log($"[Outro] selesai: skipped={skipped} | durasi={total:F2}s");
+    // ========== OUTRO B: SKY ASCENT (L2) ==========
+    private IEnumerator OutroSkyAscent(LevelCutsceneConfig cfg, Action onComplete)
+    {
+        var camFollow = mainCamera.GetComponent<CameraFollow>();
+        if (camFollow != null) camFollow.SetFrozen(true);
+        // X tetap terkunci di home; Y kita ikuti burung naik (confiner menahan di batas langit BG)
+
+        bird.SetBirdKinematic(false);
+        bird.SetGhostForOutro(true);
+
+        // zoom-in singkat: pamitan close-up
+        float orthoFrom = mainCamera.orthographicSize;
+        float tz = 0f;
+        while (tz < 0.3f)
+        {
+            tz += Time.unscaledDeltaTime;
+            mainCamera.orthographicSize = Mathf.Lerp(orthoFrom, cfg.outroCloseUpSize, tz / 0.3f);
+            yield return null;
+        }
+
+        float camZ = mainCamera.transform.position.z;
+        float startY = bird.transform.position.y;
+        float flapTimer = 0f;
+        bool skipped = false;
+
+        while (true)
+        {
+            // Fufu naik, sedikit miring ke kanan biar dinamis
+            Vector3 p = bird.transform.position;
+            p.y += cfg.ascentSpeed * Time.unscaledDeltaTime;
+            p.x += cfg.outroFlySpeed * 0.3f * Time.unscaledDeltaTime;
+            bird.transform.position = p;
+
+            // Kamera mengikuti naik; zoom-out perlahan = reveal skyline
+            mainCamera.transform.position = new Vector3(mainCamera.transform.position.x, p.y, camZ);
+            float k = Mathf.Clamp01((p.y - startY) / 6f);
+            mainCamera.orthographicSize = Mathf.Lerp(cfg.outroCloseUpSize, cfg.introNormalSize, k);
+
+            flapTimer += Time.unscaledDeltaTime;
+            if (flapTimer >= flapInterval) { flapTimer = 0f; bird.Flap(); }
+
+            bool passedBorder = cfg.outroBorder != null && p.y >= cfg.outroBorder.position.y;
+            bool passedFrame = p.y > mainCamera.transform.position.y + mainCamera.orthographicSize;
+            if (passedBorder || passedFrame) break;
+            if (SkipPressed()) { skipped = true; break; }
+            yield return null;
+        }
+
+        if (!skipped && cfg.outroEndBeat > 0f)
+            yield return new WaitForSecondsRealtime(cfg.outroEndBeat);
+
+        // Kamera tetap tinggi di langit selama panel = closure "dia bebas di atas sana"
+        Done(onComplete);
+    }
+
+    private void FlyStep(LevelCutsceneConfig cfg, ref float flapTimer, bool horizontal)
+    {
+        float dt = Time.unscaledDeltaTime;
+        Vector3 pos = bird.transform.position;
+        pos.x += cfg.outroFlySpeed * dt;
+        pos.y = Mathf.MoveTowards(pos.y, cfg.outroTargetY, cfg.outroClimbRate * dt);
+        bird.transform.position = pos;
+
+        flapTimer += dt;
+        if (flapTimer >= flapInterval) { flapTimer = 0f; bird.Flap(); }
+    }
+
+    private bool BirdPassedX(float targetX) => bird.transform.position.x >= targetX;
+
+    private void Done(Action onComplete)
+    {
         _activeRoutine = null;
         onComplete?.Invoke();
     }
 
-    // Selesai jika bird lewat border ATAU sudah lepas dari kanan frame kamera (window exit sejati)
-    private bool CheckOutroEnd(float targetX)
-    {
-        if (targetX < float.MaxValue && bird.transform.position.x >= targetX) return true;
-        Vector3 vp = mainCamera.WorldToViewportPoint(bird.transform.position);
-        return vp.x > 1.15f;
-    }
-
-    private void FlyBirdStep(ref float flapTimer)
-    {
-        float dt = Time.unscaledDeltaTime;
-        Vector3 pos = bird.transform.position;
-        pos.x += outroFlySpeed * dt;
-        pos.y = Mathf.MoveTowards(pos.y, outroTargetY, outroClimbRate * dt);
-        bird.transform.position = pos;
-
-        flapTimer += dt;
-        if (flapTimer >= flapInterval)
-        {
-            flapTimer = 0f;
-            bird.Flap();
-        }
-    }
-
-    private void FlyBirdStep(ref float flapTimer, float targetX)
-    {
-        float dt = Time.unscaledDeltaTime;
-        Vector3 pos = bird.transform.position;
-        pos.x += outroFlySpeed * dt;
-        pos.y = Mathf.MoveTowards(pos.y, outroTargetY, outroClimbRate * dt);
-        bird.transform.position = pos;
-
-        flapTimer += dt;
-        if (flapTimer >= flapInterval)
-        {
-            flapTimer = 0f;
-            bird.Flap();
-        }
-    }
-
-    private float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
+    private static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
 }

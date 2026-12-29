@@ -5,7 +5,7 @@ public class GameplayTimer : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameManager gameManager;
-    [Tooltip("Opsional: teks timer live di HUD")]
+    [Tooltip("Teks timer live di HUD")]
     [SerializeField] private TextMeshProUGUI hudText;
 
     private float _elapsed;
@@ -26,12 +26,12 @@ public class GameplayTimer : MonoBehaviour
 
         if (st == GameManager.GameState.Playing)
         {
-            _elapsed += Time.deltaTime;   // pause (timeScale 0) otomatis menghentikan
+            _elapsed += Time.deltaTime;   // pause (timeScale 0) otomatis berhenti
             _frozen = false;
         }
         else if (!_frozen && (st == GameManager.GameState.CutsceneOutro || st == GameManager.GameState.Dead))
         {
-            _frozen = true;   // waktu berhenti TEPAT saat finish / mati, bukan saat panel muncul
+            _frozen = true;   // berhenti TEPAT saat finish / mati
         }
 
         if (hudText != null)

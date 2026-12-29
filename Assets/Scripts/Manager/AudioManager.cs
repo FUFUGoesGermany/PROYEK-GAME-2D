@@ -112,10 +112,12 @@ public class AudioManager : MonoBehaviour
     }
 
     // ================= SFX =================
-    public void PlaySFX(AudioClip clip, float volumeScale = 1f)
+    public void PlaySFX(AudioClip clip, float volumeScale = 1f, float pitch = 1f)
     {
         if (clip == null) return;
+        _sfx.pitch = pitch;
         _sfx.PlayOneShot(clip, volumeScale * sfxVolume * EffectiveMaster);
+        _sfx.pitch = 1f;   // one-shot sudah merekam pitch saat dipanggil
     }
 
     public void PlayUIClick() => PlaySFX(uiClickClip, uiClickVolume);

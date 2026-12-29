@@ -18,25 +18,17 @@ public class LevelCompletePanelController : MonoBehaviour
     [SerializeField] private Sprite[] starFilledPopFrames;
 
     [Header("Text")]
-    [SerializeField] private TextMeshProUGUI foodEarnedText;   // "+X"
-    [SerializeField] private TextMeshProUGUI foodTotalText;    // "Total: Y"
-    [SerializeField] private TextMeshProUGUI photoboothText;  // notifikasi unlock
+    [SerializeField] private TextMeshProUGUI foodEarnedText;  // makanan level ini saja
+    [SerializeField] private TextMeshProUGUI photoboothText;
 
     [Header("Buttons")]
     [SerializeField] private Button retryButton;
     [SerializeField] private Button nextButton;
-    [SerializeField] private Button menuButton;
+    [SerializeField] private Button menuButton;   // tombol home (posisimu kini kiri-atas)
 
     [Header("Level")]
     [SerializeField] private int totalLevels = 2;
 
-    [Header("Time")]
-    [SerializeField] private TextMeshProUGUI timeText;
-    [SerializeField] private TextMeshProUGUI bestTimeText;
-    [SerializeField] private GameObject newRecordBadge;   // opsional: objek "REKOR BARU!"
-
-    private int _foodAtLevelStart;
-    private bool _playingSnapshotTaken;
     private bool _wasLevelComplete;
 
     private void OnEnable()
@@ -58,14 +50,6 @@ public class LevelCompletePanelController : MonoBehaviour
     private void Update()
     {
         if (gameManager == null) return;
-
-        // Snapshot makanan di frame Playing pertama -> untuk hitung "+X level ini"
-        if (!_playingSnapshotTaken && gameManager.CurrentState == GameManager.GameState.Playing)
-        {
-            _playingSnapshotTaken = true;
-            _foodAtLevelStart = CollectibleManager.Instance != null ? CollectibleManager.Instance.FoodTotal : 0;
-        }
-
         bool lc = gameManager.CurrentState == GameManager.GameState.LevelComplete;
         if (lc && !_wasLevelComplete) Fill();
         _wasLevelComplete = lc;
@@ -76,23 +60,12 @@ public class LevelCompletePanelController : MonoBehaviour
         var cm = CollectibleManager.Instance;
         int stars = cm != null ? cm.StarCount : 0;
         int levelIdx = GameFlowManager.Instance != null ? GameFlowManager.Instance.SelectedLevelIndex : 0;
+
         SaveSystem.SubmitStars(levelIdx, stars);
-        int foodTotal = cm != null ? cm.FoodTotal : 0;
-        int foodEarned = Mathf.Max(0, foodTotal - _foodAtLevelStart);
 
-        var timer = FindFirstObjectByType<GameplayTimer>();
-        float time = timer != null ? timer.Elapsed : 0f;
-
-        if (timeText != null) timeText.text = $"Waktu: {GameplayTimer.Format(time)}";
-
-        bool newRecord = SaveSystem.SubmitTime(levelIdx, time);
-        float best = SaveSystem.GetBestTime(levelIdx);
-        if (bestTimeText != null)
-            bestTimeText.text = (best < float.MaxValue) ? $"Terbaik: {GameplayTimer.Format(best)}" : "Terbaik: -";
-        if (newRecordBadge != null) newRecordBadge.SetActive(newRecord);
-
+        // FOOD EARNED PER LEVEL — bukan total dompet
+        int foodEarned = cm != null ? cm.FoodThisLevel : 0;
         if (foodEarnedText != null) foodEarnedText.text = $"+{foodEarned}";
-        if (foodTotalText != null) foodTotalText.text = $"Total: {foodTotal}";
 
         if (photoboothText != null)
         {
@@ -101,8 +74,9 @@ public class LevelCompletePanelController : MonoBehaviour
             if (unlock) photoboothText.text = "3 bintang dalam 1 sesi! Photobooth terbuka!";
         }
 
-        if (nextButton != null && GameFlowManager.Instance != null)
-            nextButton.gameObject.SetActive(GameFlowManager.Instance.SelectedLevelIndex + 1 < totalLevels);
+        // Next hanya ada kalau masih ada level setelah ini
+        if (nextButton != null)
+            nextButton.gameObject.SetActive(levelIdx + 1 < totalLevels);
 
         StopAllCoroutines();
         StartCoroutine(StarRoutine(stars));
@@ -110,7 +84,6 @@ public class LevelCompletePanelController : MonoBehaviour
 
     private IEnumerator StarRoutine(int stars)
     {
-        // reset semua slot ke bintang kosong
         for (int i = 0; i < starIcons.Length; i++)
         {
             if (starIcons[i] == null) continue;
@@ -119,11 +92,9 @@ public class LevelCompletePanelController : MonoBehaviour
             starIcons[i].rectTransform.localScale = Vector3.one;
         }
 
-        // nyalakan satu per satu: sparkle dulu, lalu settle
         for (int i = 0; i < stars && i < starIcons.Length; i++)
         {
             yield return new WaitForSecondsRealtime(starPopDelay);
-
             var rt = starIcons[i].rectTransform;
 
             if (starFilledPopFrames != null && starFilledPopFrames.Length > 0)
@@ -142,19 +113,28 @@ public class LevelCompletePanelController : MonoBehaviour
             while (t < 0.25f)
             {
                 t += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(t / 0.25f);
-                rt.localScale = Vector3.one * Mathf.Lerp(1.2f, 1f, k);
+                rt.localScale = Vector3.one * Mathf.Lerp(1.2f, 1f, Mathf.Clamp01(t / 0.25f));
                 yield return null;
             }
             rt.localScale = Vector3.one;
         }
     }
 
-    public void OnRetry() => gameManager.RetryGame();
-    public void OnMenu() => gameManager.GoToMenu();
-    public void OnNext()
+    private void OnRetry() => gameManager.RetryGame();
+    private void OnMenu() => gameManager.GoToMenu();
+    private void OnNext()
     {
-        if (GameFlowManager.Instance != null)
-            GameFlowManager.Instance.PlayLevel(GameFlowManager.Instance.SelectedLevelIndex + 1);
+        var gfm = GameFlowManager.Instance;
+        if (gfm == null)
+        {
+            // Fallback: lahirkan GameFlowManager kalau tidak ada (mis. Play langsung dari scene Gameplay)
+            var go = new GameObject("GameFlowManager");
+            gfm = go.AddComponent<GameFlowManager>();
+            Debug.LogWarning("[LevelComplete] GameFlowManager tidak ada -> dibuat fallback untuk testing.");
+        }
+
+        int nextIdx = gfm.SelectedLevelIndex + 1;
+        Debug.Log($"[LevelComplete] Next -> level index {nextIdx}");
+        gfm.PlayLevel(nextIdx);
     }
 }

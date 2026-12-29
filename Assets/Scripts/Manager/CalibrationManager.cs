@@ -98,7 +98,7 @@ public class CalibrationManager : MonoBehaviour
             else if (!poseController.HasEverTracked)
                 statusText.text = "Menunggu kamera... berdiri agar lengan terlihat.";
             else if (poseController.IsTrackingActive)
-                statusText.text = "Kamera OK ✓";
+                statusText.text = "Kamera aktif! Kepakkan lenganmu ke depan kamera.";
             else
                 statusText.text = "Tracking hilang! Kembali ke depan kamera.";
         }
