@@ -1,54 +1,62 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using TMPro;
 using UnityEngine.UI;
+using TMPro;
+using UnityEngine.SceneManagement;
 
 public class LoadingManager : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private Slider progressBar;
-    [SerializeField] private TextMeshProUGUI progressText;
-    [SerializeField] private TextMeshProUGUI tipsText;
+    [SerializeField] private Image progressBar;
+    [SerializeField] private TextMeshProUGUI tipText;
 
-    [Header("Feel")]
-    [Tooltip("Durasi minimum tampilan loading biar tidak 'kedip'")]
-    [SerializeField] private float minLoadingTime = 1.2f;
+    [Header("Tips")]
+    [SerializeField] private string[] tips;
 
-    [Header("Tips (acak)")]
-    [SerializeField] private string[] tips = new string[]
-    {
-        "Kepak lengan untuk terbang!",
-        "Silangkan tangan untuk tukik.",
-        "Kumpulkan 3 bintang di setiap level!",
-        "Kalau tracking hilang, game otomatis pause."
-    };
+    [Header("Durasi Layar Loading (manual)")]
+    [Tooltip("Waktu MINIMUM layar loading tampil, walau scene sudah selesai load lebih dulu")]
+    [SerializeField] private float minDisplayDuration = 4f;
+    [Tooltip("Tambahan waktu manual (pacing/demo). 0 = tanpa tambahan")]
+    [SerializeField] private float extraHold = 0f;
+
+    private AsyncOperation _op;
 
     private void Start()
     {
-        if (tipsText != null && tips.Length > 0)
-            tipsText.text = tips[Random.Range(0, tips.Length)];
+        if (tips != null && tips.Length > 0 && tipText != null)
+            tipText.text = tips[Random.Range(0, tips.Length)];
 
         StartCoroutine(LoadRoutine());
     }
 
     private IEnumerator LoadRoutine()
     {
-        AsyncOperation op = SceneManager.LoadSceneAsync("Gameplay");
-        op.allowSceneActivation = false;
+        _op = SceneManager.LoadSceneAsync("Gameplay");
+        _op.allowSceneActivation = false;   // KUNCI: scene menunggu izin kita
 
-        float t = 0f;
-        while (!op.isDone)
+        float elapsed = 0f;
+        float target = minDisplayDuration + extraHold;
+
+        while (true)
         {
-            t += Time.unscaledDeltaTime;
+            elapsed += Time.unscaledDeltaTime;
 
-            // progress async Unity mentok di 0.9 sampai diaktifkan
-            float progress = Mathf.Clamp01(op.progress / 0.9f);
-            if (progressBar != null) progressBar.value = progress;
-            if (progressText != null) progressText.text = $"{Mathf.RoundToInt(progress * 100)}%";
+            // Progress jujur dari load asli (0.9 = siap aktivasi)
+            float loadProgress = Mathf.Clamp01(_op.progress / 0.9f);
+            // Progress waktu = durasi minimum yang kamu setel
+            float timeProgress = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, target));
 
-            if (progress >= 0.999f && t >= minLoadingTime)
-                op.allowSceneActivation = true;
+            // Bar mengikuti yang LEBIH LAMBAT -> isi mulus sepanjang durasi, tidak mentok lalu diam
+            float shown = Mathf.Min(loadProgress, timeProgress);
+            if (progressBar != null) progressBar.fillAmount = shown;
+
+            // Aktifkan hanya kalau load SELESAI dan durasi minimum TERPENUHI
+            if (loadProgress >= 1f && timeProgress >= 1f)
+            {
+                if (progressBar != null) progressBar.fillAmount = 1f;
+                _op.allowSceneActivation = true;
+                yield break;
+            }
 
             yield return null;
         }

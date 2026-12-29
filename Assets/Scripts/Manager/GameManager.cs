@@ -138,6 +138,7 @@ public class GameManager : MonoBehaviour
         switch (newState)
         {
             case GameState.Calibration:
+                if (CollectibleManager.Instance != null) CollectibleManager.Instance.ResetForLevel();
                 SetWorldActive(false);
                 SetCountdownText(string.Empty);
                 SetGameOverPanel(false);

@@ -21,9 +21,9 @@ public class HUDCounterUI : MonoBehaviour
             if (starText != null) starText.text = $"{_lastStar}/3";
         }
 
-        if (cm.FoodTotal != _lastFood)
+        if (cm.FoodThisLevel != _lastFood)
         {
-            _lastFood = cm.FoodTotal;
+            _lastFood = cm.FoodThisLevel;
             if (foodText != null) foodText.text = $"{_lastFood}";
         }
     }

@@ -52,6 +52,9 @@ public class BirdController : MonoBehaviour
     public event System.Action OnDied;
     public event System.Action OnShieldEnded;          
     public bool IsDiving { get; private set; } 
+    public event System.Action OnDiveStart;
+    public event System.Action OnHeadBump;
+    private bool _wasDiving;
 
     // Simpan posisi spawn awal
     private Vector2 initialSpawnPosition;
@@ -128,6 +131,9 @@ public class BirdController : MonoBehaviour
             vel.y = Mathf.MoveTowards(vel.y, 0f, hoverDamp * Time.fixedDeltaTime);
         }
 
+        if (IsDiving && !_wasDiving) OnDiveStart?.Invoke();
+        _wasDiving = IsDiving;
+
         rb.linearVelocity = vel;
         ClampVelocity();
         HandleBoundaries();
@@ -174,7 +180,8 @@ public class BirdController : MonoBehaviour
             transform.position = pos;
 
             if (rb.linearVelocity.y > 0)
-            {
+            {   
+                OnHeadBump?.Invoke();
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);
             }
         }
