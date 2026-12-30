@@ -303,7 +303,8 @@ MonoBehaviour:
   uiClickVolume: 0.8
   masterVolume: 0.18
   bgmVolume: 0.028
-  sfxVolume: 0.9
+  sfxVolume: 0.62
+  ambienceVolume: 0.52
 --- !u!4 &30771238
 Transform:
   m_ObjectHideFlags: 0
@@ -6096,6 +6097,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1186433728}
   - component: {fileID: 1186433727}
+  - component: {fileID: 1186433729}
   m_Layer: 0
   m_Name: TitleFlow
   m_TagString: Untagged
@@ -6144,7 +6146,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   titleRoot: {fileID: 1733966056}
   titleFadeOut: 0.6
-  acceptClip: {fileID: 0}
+  acceptClip: {fileID: 8300000, guid: 2a30b8a70e09e5442bc043d37aea805a, type: 3}
 --- !u!4 &1186433728
 Transform:
   m_ObjectHideFlags: 0
@@ -6160,6 +6162,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1186433729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1186433726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a43a5cf274051104ebe8408c5ef14814, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitleAmbienceController
+  titleAmbienceClip: {fileID: 8300000, guid: c5d8d62a36cc6d54ea9ffc22d75ca4d2, type: 3}
+  menuAmbienceClip: {fileID: 0}
+  titleFlow: {fileID: 1186433727}
+  fadeIn: 1.2
+  crossFade: 1.5
 --- !u!1 &1187039437
 GameObject:
   m_ObjectHideFlags: 0
