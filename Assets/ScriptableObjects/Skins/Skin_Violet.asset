@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e0d48114a5e974189dd207c03db4fc, type: 3}
+  m_Name: Skin_Violet
+  m_EditorClassIdentifier: Assembly-CSharp::SkinData
+  skinId: VIolet
+  skinName: FUFU MAX
+  price: 150
+  isDefault: 0
+  idleFrames:
+  - {fileID: 3719565595503907907, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: -441558962027079747, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  flapFrames:
+  - {fileID: -9200747990066322914, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: 212049589714554131, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: 1725706867222455619, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: -803787097690338187, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: -1337094263288858607, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: 8539102924289092795, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: 2714800732978794399, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: 3719565595503907907, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  - {fileID: -441558962027079747, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  diveFrame: {fileID: 1725706867222455619, guid: 1a0c8f8a0a96e424495f7dc5ff449bf7, type: 3}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1e0d48114a5e974189dd207c03db4fc, type: 3}
+  m_Name: Skin_BlackRed
+  m_EditorClassIdentifier: Assembly-CSharp::SkinData
+  skinId: Blackred
+  skinName: FUFUX
+  price: 250
+  isDefault: 0
+  idleFrames:
+  - {fileID: -8070474394621774337, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: 4367597528615377552, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  flapFrames:
+  - {fileID: -5592382423310699911, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: 7115367649971901257, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: 2993634576762804763, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: -9053060972921981224, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: 963731685025101668, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: -1130631462269304334, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: -2972418938579439386, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: -8070474394621774337, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  - {fileID: 4367597528615377552, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  diveFrame: {fileID: 2993634576762804763, guid: 18c79c8284c6a56439f0a6aecbad6bc7, type: 3}
+  tintColor: {r: 1, g: 1, b: 1, a: 1}

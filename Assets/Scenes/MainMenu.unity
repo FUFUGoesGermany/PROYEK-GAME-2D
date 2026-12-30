@@ -1247,8 +1247,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SkinManager
   allSkins:
   - {fileID: 11400000, guid: cd2be46275b435543954047434353b3f, type: 2}
-  - {fileID: 11400000, guid: c11db2ab7c0b9114c81227a786cb7d9a, type: 2}
   - {fileID: 11400000, guid: 2f06e8e3da30f2345b837f3bd27ac07a, type: 2}
+  - {fileID: 11400000, guid: c11db2ab7c0b9114c81227a786cb7d9a, type: 2}
 --- !u!4 &239065069
 Transform:
   m_ObjectHideFlags: 0
