@@ -3827,6 +3827,7 @@ GameObject:
   m_Component:
   - component: {fileID: 499440956}
   - component: {fileID: 499440957}
+  - component: {fileID: 499440958}
   m_Layer: 5
   m_Name: CameraSlot
   m_TagString: Untagged
