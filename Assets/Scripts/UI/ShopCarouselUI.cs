@@ -111,14 +111,14 @@ public class ShopCarouselUI : MonoBehaviour
         {
             if (equipped)
             {
-                actionLabel.text = "TERPAKAI";
+                actionLabel.text = "EQUIPPED";
                 SetPriceVisible(false);
                     
                 actionButton.interactable = false;
             }
             else if (owned)
             {
-                actionLabel.text = "PAKAI";
+                actionLabel.text = "EQUIP";
                 SetPriceVisible(false);
                 actionButton.interactable = true;
                 actionLabel.color = affordColor;
@@ -139,9 +139,9 @@ public class ShopCarouselUI : MonoBehaviour
 
         if (statusText != null)
         {
-            if (equipped) statusText.text = "Sedang dipakai";
-            else if (owned) statusText.text = "Dimiliki";
-            else statusText.text = canBuy ? "Tersedia untuk dibuka" : $"Kurang {skin.price - food} makanan";
+            if (equipped) statusText.text = "Equipped";
+            else if (owned) statusText.text = "Owned";
+            else statusText.text = canBuy ? "Available to unlock" : $"Missing {skin.price - food} food";
         }
 
         leftButton.interactable = !_revealing;

@@ -1,0 +1,351 @@
+fileFormatVersion: 2
+guid: 928e1e5899559a342b9636bf37055a2e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2955226701743158734
+    second: FufuFlap!_FufuSkin1_0
+  - first:
+      213: 1277539420268901518
+    second: FufuFlap!_FufuSkin1_1
+  - first:
+      213: -6102956235654549013
+    second: FufuFlap!_FufuSkin1_2
+  - first:
+      213: 5984914761632895051
+    second: FufuFlap!_FufuSkin1_3
+  - first:
+      213: -7037063451516763711
+    second: FufuFlap!_FufuSkin1_4
+  - first:
+      213: -4917365407285601780
+    second: FufuFlap!_FufuSkin1_5
+  - first:
+      213: -7961329056695105400
+    second: FufuFlap!_FufuSkin1_6
+  - first:
+      213: -2989657070232994353
+    second: FufuFlap!_FufuSkin1_7
+  - first:
+      213: 2187812808420555151
+    second: FufuFlap!_FufuSkin1_8
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 400
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_0
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 618
+        width: 222
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23a89d3e8fcecf6d0800000000000000
+      internalID: -2955226701743158734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_1
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 625
+        width: 222
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e84bfa3855bbab110800000000000000
+      internalID: 1277539420268901518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_2
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 633
+        width: 207
+        height: 226
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be13e0673a1fd4ba0800000000000000
+      internalID: -6102956235654549013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_3
+      rect:
+        serializedVersion: 2
+        x: 1221
+        y: 642
+        width: 198
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b40de1a2440be0350800000000000000
+      internalID: 5984914761632895051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_4
+      rect:
+        serializedVersion: 2
+        x: 1557
+        y: 556
+        width: 216
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c185762314575e90800000000000000
+      internalID: -7037063451516763711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 181
+        width: 220
+        height: 184
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0a92f3273202cbb0800000000000000
+      internalID: -4917365407285601780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_6
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 220
+        width: 216
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88841b3676da38190800000000000000
+      internalID: -7961329056695105400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_7
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 265
+        width: 186
+        height: 146
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcdf6880cba9286d0800000000000000
+      internalID: -2989657070232994353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FufuFlap!_FufuSkin1_8
+      rect:
+        serializedVersion: 2
+        x: 1236
+        y: 280
+        width: 195
+        height: 153
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f89f4f0682cac5e10800000000000000
+      internalID: 2187812808420555151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      FufuFlap!_FufuSkin1_0: -2955226701743158734
+      FufuFlap!_FufuSkin1_1: 1277539420268901518
+      FufuFlap!_FufuSkin1_2: -6102956235654549013
+      FufuFlap!_FufuSkin1_3: 5984914761632895051
+      FufuFlap!_FufuSkin1_4: -7037063451516763711
+      FufuFlap!_FufuSkin1_5: -4917365407285601780
+      FufuFlap!_FufuSkin1_6: -7961329056695105400
+      FufuFlap!_FufuSkin1_7: -2989657070232994353
+      FufuFlap!_FufuSkin1_8: 2187812808420555151
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
