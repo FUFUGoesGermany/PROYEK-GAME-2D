@@ -19,12 +19,18 @@ public class LoadingManager : MonoBehaviour
     [Tooltip("Tambahan waktu manual (pacing/demo). 0 = tanpa tambahan")]
     [SerializeField] private float extraHold = 0f;
 
+    [Header("Fade In dari Hitam")]
+    [SerializeField] private Image fadeInOverlay;   // Image hitam fullscreen, anak terakhir Canvas Loading, alpha 1
+    [SerializeField] private float fadeInDuration = 0.5f;
+
     private AsyncOperation _op;
 
     private void Start()
     {
         if (tips != null && tips.Length > 0 && tipText != null)
             tipText.text = tips[Random.Range(0, tips.Length)];
+
+        if (fadeInOverlay != null) StartCoroutine(FadeInRoutine());
 
         StartCoroutine(LoadRoutine());
     }
@@ -60,5 +66,20 @@ public class LoadingManager : MonoBehaviour
 
             yield return null;
         }
+    }
+
+    private IEnumerator FadeInRoutine()
+    {
+        fadeInOverlay.raycastTarget = false;
+        Color c = fadeInOverlay.color;
+        float t = 0f;
+        while (t < fadeInDuration)
+        {
+            t += Time.unscaledDeltaTime;
+            c.a = 1f - Mathf.Clamp01(t / fadeInDuration);
+            fadeInOverlay.color = c;
+            yield return null;
+        }
+        fadeInOverlay.gameObject.SetActive(false);
     }
 }
