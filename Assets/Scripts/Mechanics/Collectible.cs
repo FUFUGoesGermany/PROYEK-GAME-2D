@@ -14,6 +14,18 @@ public class Collectible : MonoBehaviour
     [SerializeField] private float boostDuration = 3f;
     [SerializeField] private float shieldDuration = 4f;
 
+    private static string LabelFor(CollectibleType type)
+    {
+        switch (type)
+        {
+            case CollectibleType.Food:        return "+1";
+            case CollectibleType.Star:        return "+★";
+            case CollectibleType.SkillBoost:  return "BOOST!";
+            case CollectibleType.SkillShield: return "SHIELD!";
+            default: return string.Empty;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         var bird = other.GetComponent<BirdController>();
@@ -41,6 +53,7 @@ public class Collectible : MonoBehaviour
         }
 
         OnPicked?.Invoke(type);
+        FloatingPickupText.Show(transform.position, LabelFor(type));
         Destroy(gameObject);
     }
 }   
